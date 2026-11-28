@@ -40,6 +40,10 @@
     // the persona's filters, never past them (HITL ruling 2026-08-08).
     this.userSearch = '';
     this.userConditions = [];
+    // 1.2.0 (SJ s58 leg 6 W4, 2026-11-09): THE SWITCH (R0.1) -- the scope parentFilter hands is ON by default and dropped at a press;
+    // THE DRILL (R2, R9) -- the one row open one hop down, with its child rows as read
+    this.scopeOn = true;
+    this.drillOpen = null;
 
     // Bound event handlers (for cleanup)
     this._boundHandlers = new Map();
@@ -76,7 +80,8 @@
     "filterable": true,
     "tag": false,
     "tagColors": null,
-    "tagDefaultColor": null
+    "tagDefaultColor": null,
+    "case": null
   },
   {
     "name": "billing_city",
@@ -88,7 +93,21 @@
     "filterable": true,
     "tag": false,
     "tagColors": null,
-    "tagDefaultColor": null
+    "tagDefaultColor": null,
+    "case": null
+  },
+  {
+    "name": "geographic_areas",
+    "label": "Geographic area",
+    "type": "text",
+    "width": "auto",
+    "align": "left",
+    "sortable": true,
+    "filterable": true,
+    "tag": false,
+    "tagColors": null,
+    "tagDefaultColor": null,
+    "case": null
   },
   {
     "name": "phone",
@@ -100,7 +119,8 @@
     "filterable": true,
     "tag": false,
     "tagColors": null,
-    "tagDefaultColor": null
+    "tagDefaultColor": null,
+    "case": null
   },
   {
     "name": "status",
@@ -112,7 +132,8 @@
     "filterable": true,
     "tag": false,
     "tagColors": null,
-    "tagDefaultColor": null
+    "tagDefaultColor": null,
+    "case": null
   },
   {
     "name": "balance",
@@ -124,7 +145,8 @@
     "filterable": true,
     "tag": false,
     "tagColors": null,
-    "tagDefaultColor": null
+    "tagDefaultColor": null,
+    "case": null
   },
   {
     "name": "next_service_date",
@@ -136,7 +158,8 @@
     "filterable": true,
     "tag": false,
     "tagColors": null,
-    "tagDefaultColor": null
+    "tagDefaultColor": null,
+    "case": null
   }
 ],
       pagination: {
@@ -162,99 +185,11 @@
   ],
   "placeholder": "Search accounts..."
 },
+      // 1.2.0 (SJ s58 leg 6 W4): the drill (a child read one hop down from a row) and the switch (the scope dropped at a press)
+      drill: null,
+      switch: null,
       // Every persona's gate for this entity. visibleFields() picks one by context.facet.
       personas: {
-  "GENERIC_USER": {
-    "fields": [
-      "account_name",
-      "billing_street_address",
-      "billing_city",
-      "billing_state",
-      "billing_zip_code",
-      "phone",
-      "email",
-      "status",
-      "balance",
-      "created_at"
-    ],
-    "readonly": [
-      "account_name",
-      "status",
-      "balance"
-    ],
-    "filters": null,
-    "actions": [
-      "view",
-      "search",
-      "sort",
-      "filter"
-    ],
-    "seated": true
-  },
-  "FIELD_TECH": {
-    "fields": [
-      "account_name",
-      "billing_street_address",
-      "billing_city",
-      "phone",
-      "next_service_date"
-    ],
-    "readonly": [
-      "account_name",
-      "billing_street_address",
-      "billing_city",
-      "phone",
-      "next_service_date"
-    ],
-    "filters": {
-      "status": [
-        "active"
-      ]
-    },
-    "actions": [
-      "close_stop",
-      "search",
-      "view",
-      "run_day"
-    ],
-    "seated": false
-  },
-  "OPS_MANAGER": {
-    "fields": [
-      "account_name",
-      "account_type",
-      "billing_street_address",
-      "billing_city",
-      "billing_state",
-      "billing_zip_code",
-      "status",
-      "phone",
-      "email",
-      "balance",
-      "last_service_date",
-      "next_service_date",
-      "service_frequency"
-    ],
-    "readonly": [
-      "balance"
-    ],
-    "filters": null,
-    "actions": [
-      "view",
-      "search",
-      "sort",
-      "filter",
-      "edit",
-      "create",
-      "cancel",
-      "defer",
-      "place",
-      "place_week",
-      "sequence",
-      "release"
-    ],
-    "seated": false
-  },
   "ADMIN_FULL": {
     "fields": [
       "account_name",
@@ -272,7 +207,8 @@
       "next_service_date",
       "service_frequency",
       "created_at",
-      "updated_at"
+      "updated_at",
+      "geographic_areas"
     ],
     "readonly": [],
     "filters": null,
@@ -307,7 +243,8 @@
       "internal_notes",
       "created_at",
       "phone",
-      "email"
+      "email",
+      "geographic_areas"
     ],
     "readonly": [
       "account_name",
@@ -335,6 +272,99 @@
     ],
     "seated": true
   },
+  "FIELD_TECH": {
+    "fields": [
+      "account_name",
+      "billing_street_address",
+      "billing_city",
+      "phone",
+      "next_service_date"
+    ],
+    "readonly": [
+      "account_name",
+      "billing_street_address",
+      "billing_city",
+      "phone",
+      "next_service_date"
+    ],
+    "filters": {
+      "status": [
+        "active"
+      ]
+    },
+    "actions": [
+      "close_stop",
+      "search",
+      "view",
+      "run_day"
+    ],
+    "seated": false
+  },
+  "GENERIC_USER": {
+    "fields": [
+      "account_name",
+      "billing_street_address",
+      "billing_city",
+      "billing_state",
+      "billing_zip_code",
+      "phone",
+      "email",
+      "status",
+      "balance",
+      "created_at",
+      "geographic_areas"
+    ],
+    "readonly": [
+      "account_name",
+      "status",
+      "balance"
+    ],
+    "filters": null,
+    "actions": [
+      "view",
+      "search",
+      "sort",
+      "filter"
+    ],
+    "seated": true
+  },
+  "OPS_MANAGER": {
+    "fields": [
+      "account_name",
+      "account_type",
+      "billing_street_address",
+      "billing_city",
+      "billing_state",
+      "billing_zip_code",
+      "status",
+      "phone",
+      "email",
+      "balance",
+      "last_service_date",
+      "next_service_date",
+      "service_frequency",
+      "geographic_areas"
+    ],
+    "readonly": [
+      "balance"
+    ],
+    "filters": null,
+    "actions": [
+      "view",
+      "search",
+      "sort",
+      "filter",
+      "edit",
+      "create",
+      "cancel",
+      "defer",
+      "place",
+      "place_week",
+      "sequence",
+      "release"
+    ],
+    "seated": false
+  },
   "SERVICE_MANAGER": {
     "fields": [
       "account_name",
@@ -344,7 +374,8 @@
       "status",
       "last_service_date",
       "next_service_date",
-      "service_frequency"
+      "service_frequency",
+      "geographic_areas"
     ],
     "readonly": [
       "account_name",
@@ -539,6 +570,9 @@
     }
 
     // If context changed significantly, reload data
+    // THE PARENT'S KEY IS A DATA CHANGE (SJ s58 leg 6 W2, 2026-11-06): a shell hands every part one bare context at mount, and the
+    // app's page hands the parent's id after -- the second call carried the key and nothing reloaded, so a scoped list stayed at
+    // the honest blank its first (keyless) call drew. A changed parent key reloads, as a changed role does.
     if (previousContext && (
       previousContext.tenant_id !== context.tenant_id ||
       previousContext.role !== context.role
@@ -877,6 +911,8 @@
       
       record.billing_city = `Billing City ${i}`;
       
+      record.geographic_areas = `Geographic area ${i}`;
+      
 
       record.phone = `(555) ${String(Math.floor(Math.random() * 900) + 100)}-${String(Math.floor(Math.random() * 9000) + 1000)}`;
       
@@ -946,15 +982,28 @@
    */
   buildToolbarHTML() {
     const s = this.config.search;
-    if (!s || !Array.isArray(s.fields) || s.fields.length === 0) return '';
-    return `
-      <div class="blueprint-toolbar">
+    const search = (!s || !Array.isArray(s.fields) || s.fields.length === 0) ? '' : `
         <input type="search" class="blueprint-search-input"
                placeholder="${this.escapeHtml(s.placeholder || 'Search...')}"
                value="${this.escapeHtml(this.userSearch)}"
-               aria-label="${this.escapeHtml(s.placeholder || 'Search')}">
+               aria-label="${this.escapeHtml(s.placeholder || 'Search')}">`;
+    if (!search && !this.config.switch) return '';
+    return `
+      <div class="blueprint-toolbar">${search}${this.buildSwitchHTML()}
       </div>
     `;
+  }
+
+  // 1.2.0 (SJ s58 leg 6 W4; R0.1): THE SWITCH -- off, the list reads the scope the page hands; on, the scope is dropped and the list reads whole
+  buildSwitchHTML() {
+    const sw = this.config.switch;
+    if (!sw) return '';
+    const id = 'blueprint-account-switch';
+    return `
+        <label class="blueprint-switch" for="${id}">
+          <input type="checkbox" id="${id}" data-switch ${this.scopeOn ? '' : 'checked'} aria-label="${this.escapeHtml(sw.label)}">
+          <span>${this.escapeHtml(sw.label)}</span>
+        </label>`;
   }
 
   buildErrorHTML() {
@@ -1092,13 +1141,14 @@
       `;
     }).join('');
     
+    const pk = (this.config.database && this.config.database.primaryKey) || 'id';
     const rows = this.data.map((record, index) => {
       const cells = fields.map(field => {
-        const value = record[field.name] !== undefined && record[field.name] !== null 
-          ? record[field.name] 
+        const value = record[field.name] !== undefined && record[field.name] !== null
+          ? record[field.name]
           : '';
         const align = field.align || 'left';
-        
+
         // Special handling for status field (enum badges)
         if (field.type === 'enum' && field.name === 'status') {
           const statusClass = String(value).toLowerCase().replace(/\s+/g, '-');
@@ -1106,17 +1156,12 @@
             <span class="blueprint-status-badge ${statusClass}">${this.escapeHtml(String(value))}</span>
           </td>`;
         }
-        
-        // THE COAT (SJ s41 3b'): a timestamp is a DATE to a human; the raw ISO form is
-        // the machine's word, not the row's face.
-        if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) {
-          return `<td data-align="${align}">${this.escapeHtml(value.slice(0, 10))}</td>`;
-        }
-        return `<td data-align="${align}">${this.escapeHtml(String(value))}</td>`;
+        return `<td data-align="${align}">${this.escapeHtml(this.cellText(field, value))}</td>`;
       }).join('');
-      
-      const pk = (this.config.database && this.config.database.primaryKey) || 'id';
-      return `<tr data-index="${index}" data-id="${record[pk] != null ? record[pk] : index}">${cells}</tr>`;
+
+      const id = record[pk] != null ? record[pk] : index;
+      // 1.2.0 (W4): the one row open one hop down carries its drill under it
+      return `<tr data-index="${index}" data-id="${id}">${cells}</tr>` + this.buildDrillRowHTML(record, id, fields.length);
     }).join('');
     
     const paginationHTML = this.config.pagination?.enabled ? this.buildPaginationHTML() : '';
@@ -1192,20 +1237,34 @@
       });
     }
 
+    // 1.2.0 (W4; R0.1): THE SWITCH -- a change drops or restores the scope and reads again, whole or scoped
+    const sw = this.container.querySelector('[data-switch]');
+    if (sw) {
+      sw.addEventListener('change', () => {
+        this.scopeOn = !sw.checked;
+        this.currentPage = 1;
+        this.drillOpen = null;
+        console.log(`[AccountBlueprintUI] the switch: scope ${this.scopeOn ? 'on' : 'dropped (every row)'}`);
+        if (this.context) this.loadData(true);
+      });
+    }
+
     // Use event delegation on container
     const handler = (e) => {
+      if (e.target.closest('[data-switch], .blueprint-switch')) return;
       const target = e.target.closest('[data-action]');
       if (!target) {
-        // Check if clicking on a table row
+        // Check if clicking on a table row (never the drill's own rows, 1.2.0)
+        if (e.target.closest('tr.blueprint-drill')) return;
         const row = e.target.closest('tr[data-index]');
         if (row) {
           this.handleRowClick(row);
         }
         return;
       }
-      
+
       const action = target.dataset.action;
-      
+
       switch (action) {
         case 'prev':
           this.handlePrevPage();
@@ -1215,7 +1274,7 @@
           break;
       }
     };
-    
+
     // One listener, not one per render: attachEventListeners runs on EVERY render,
     // and the map overwrite below orphaned the previous handler where nothing could
     // remove it -- three renders meant every row click emitted three times (the s31
@@ -1225,12 +1284,15 @@
     this.container.addEventListener('click', handler);
     this._boundHandlers.set(this.container, handler);
   }
-  
+
   handleRowClick(row) {
     const index = parseInt(row.dataset.index);
     const id = row.dataset.id;
     const record = this.data[index];
-    
+
+    // 1.2.0 (SJ s58 leg 6 W4; R2, R9): a list with a DRILL opens the row one hop down, on this page, and emits no navigation
+    if (this.config.drill) { this.toggleDrill(record, id); return; }
+
     // Emit navigation event. `id` rides at the top level so the shell's bridge can
     // hand it to any component exposing setRecordId() without knowing entity key names
     // (s31, 2026-08-19 -- the record-to-detail handshake's missing half).
@@ -1290,6 +1352,100 @@
     } catch {
       return dateStr;
     }
+  }
+
+  // 1.2.0 (SJ s58 leg 6 W4; H5, card 32 (iv)): a datetime cell is the READER'S local date and time, never the ISO string
+  formatDateTime(v) {
+    if (v === null || v === undefined || v === '') return '';
+    const d = new Date(v);
+    if (isNaN(d.getTime())) return String(v);
+    try { return d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).toLowerCase(); }
+    catch { return String(v); }
+  }
+
+  // 1.2.0 (W4; R10 (v)): a view's word printed in the case the column declares -- sentence (Drawn first) or lower
+  caseOf(field, text) {
+    const s = String(text);
+    if (!field || !field.case || !s) return s;
+    if (field.case === 'lower') return s.toLowerCase();
+    return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+  }
+
+  // the words a cell shows for a value, by the column's type and case (1.2.0): datetime local, date local, the ISO coat for the undeclared
+  cellText(field, value) {
+    if (value === '' || value === null || value === undefined) return '';
+    if (field.type === 'datetime') return this.formatDateTime(value);
+    if (field.type === 'date' && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)) return this.formatDate(value);
+    // THE COAT (SJ s41 3b'): a timestamp is a DATE to a human; the raw ISO form is the machine's word, not the row's face.
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) return value.slice(0, 10);
+    return this.caseOf(field, value);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // THE DRILL (1.2.0; SJ s58 leg 6 W4, 2026-11-09; R2, R9; screen grammar 27 (iii) one hop, on the same page)
+  // ═══════════════════════════════════════════════════════════════════════
+
+  // open the row's child read under it, or close it when it is the one open; one row open at a time
+  async toggleDrill(record, id) {
+    const d = this.config.drill;
+    if (!d) return;
+    if (this.drillOpen && String(this.drillOpen.id) === String(id)) { this.drillOpen = null; this.render(); return; }
+    const key = record ? record[d.rowField] : null;
+    this.drillOpen = { id, key, rows: null, error: null };
+    this.render();
+    try {
+      this.drillOpen.rows = await this.readDrill(key);
+    } catch (error) {
+      this.drillOpen.error = error.message || String(error);
+    }
+    if (this.drillOpen && String(this.drillOpen.id) === String(id)) this.render();
+    this.emit('blueprint:drilled', { id, key, rows: this.drillOpen && this.drillOpen.rows ? this.drillOpen.rows.length : 0 });
+  }
+
+  // the child read: <schema>.<relation> where key_field = the row's key, in the declared order; nothing when the key is empty
+  async readDrill(key) {
+    const d = this.config.drill;
+    if (key === null || key === undefined || key === '') return [];
+    if (!this.supabaseClient) return [];
+    const schema = d.schema || (this.config.database && this.config.database.schema) || null;
+    let client = this.supabaseClient;
+    if (schema && typeof client.schema === 'function') client = client.schema(schema);
+    let q = client.from(d.relation).select('*').eq(d.keyField, key).limit(d.limit || 500);
+    for (const part of String(d.order || '').split(',').map((s) => s.trim()).filter(Boolean)) {
+      const desc = /\.desc$/.test(part);
+      q = q.order(part.replace(/\.(asc|desc)$/, ''), { ascending: !desc });
+    }
+    const { data, error } = await q;
+    if (error) throw error;
+    return data || [];
+  }
+
+  // the drill row under the open row: the child rows as a nested table, banded by group_by when declared; the honest words when none
+  buildDrillRowHTML(record, id, colspan) {
+    const d = this.config.drill;
+    if (!d || !this.drillOpen || String(this.drillOpen.id) !== String(id)) return '';
+    const open = this.drillOpen;
+    let body;
+    if (open.error) body = `<div class="blueprint-drill-empty blueprint-error">could not read ${this.escapeHtml(d.relation)}: ${this.escapeHtml(open.error)}</div>`;
+    else if (open.rows === null) body = `<div class="blueprint-drill-empty">reading ${this.escapeHtml(d.relation)}&hellip;</div>`;
+    else if (open.rows.length === 0) body = `<div class="blueprint-drill-empty" data-drill-empty>${this.escapeHtml(d.empty)}</div>`;
+    else body = this.buildDrillTablesHTML(open.rows);
+    return `<tr class="blueprint-drill" data-drill-for="${this.escapeHtml(String(id))}"><td colspan="${colspan}">${body}</td></tr>`;
+  }
+
+  buildDrillTablesHTML(rows) {
+    const d = this.config.drill;
+    const heads = d.columns.map((c) => `<th data-field="${c.name}" scope="col">${this.escapeHtml(c.label)}</th>`).join('');
+    const table = (list, label) => `
+      ${label ? `<div class="blueprint-drill-band"><h3>${this.escapeHtml(label)}</h3><span class="blueprint-drill-count">${list.length} row${list.length === 1 ? '' : 's'}</span></div>` : ''}
+      <table class="blueprint-data-table blueprint-drill-table" data-drill-rows="${list.length}">
+        <thead><tr>${heads}</tr></thead>
+        <tbody>${list.map((r) => `<tr data-drill-row>${d.columns.map((c) => `<td>${this.escapeHtml(this.cellText(c, r[c.name] === undefined || r[c.name] === null ? '' : (typeof r[c.name] === 'object' ? JSON.stringify(r[c.name]) : r[c.name])))}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>`;
+    if (!d.groupBy) return table(rows, null);
+    const bands = []; const byGroup = new Map();
+    for (const r of rows) { const k = String(r[d.groupBy] ?? ''); if (!byGroup.has(k)) { byGroup.set(k, []); bands.push(k); } byGroup.get(k).push(r); }
+    return bands.map((b) => table(byGroup.get(b), b)).join('');
   }
 }
   

@@ -62,12 +62,15 @@
           `route` on the module; s39 Q8 rule 3). syncModuleNav() below marks the current one `active`.
         -->
         <nav class="shell-modules" aria-label="Modules">
-            <a class="shell-modules__module" href="#/accounts" data-module-id="a0004000-0000-0000-0000-000000000002">Accounts</a>
-            <a class="shell-modules__module" href="#/operations/pending" data-module-id="a0004000-0000-0000-0000-000000000030">Operations</a>
-            <a class="shell-modules__module" href="#/administration" data-module-id="a0004000-0000-0000-0000-000000000040">Administration</a>
-            <a class="shell-modules__module" href="#/finance" data-module-id="a0004000-0000-0000-0000-000000000050">Finance</a>
-            <a class="shell-modules__module" href="#/performance" data-module-id="a0004000-0000-0000-0000-000000000060">Performance</a>
+            <a class="shell-modules__module" href="#/accounts" data-module-id="a0004000-0000-0000-0000-000000000002" data-module-slug="accounts">Accounts</a>
+            <a class="shell-modules__module" href="#/operations/pending" data-module-id="a0004000-0000-0000-0000-000000000030" data-module-slug="operations">Operations</a>
+            <a class="shell-modules__module" href="#/administration" data-module-id="a0004000-0000-0000-0000-000000000040" data-module-slug="administration">Administration</a>
+            <a class="shell-modules__module" href="#/finance" data-module-id="a0004000-0000-0000-0000-000000000050" data-module-slug="finance">Finance</a>
+            <a class="shell-modules__module" href="#/performance" data-module-id="a0004000-0000-0000-0000-000000000060" data-module-slug="performance">Performance</a>
         </nav>
+        <!-- A MODULE WITH NO PLACE IS NOT A LINK (SJ s58 leg 6 W2, 2026-11-06): the generator stamps no route on a module whose features
+             are all retired or parameterized (s55 6b: "a module with no place keeps no route"); a link to "#" that selects nothing is
+             furniture that lies, and the Realizer's header showed the four-door Cockpit's retired modules beside THE RUN. -->
 
     </cds-header>
 
@@ -87,21 +90,21 @@
       and hides the rest, keyed by the hash alone. On a phone the row WRAPS (his answer c).
     -->
     <nav class="shell-row" aria-label="The module's places">
-        <div class="shell-row__places" data-for-module="a0004000-0000-0000-0000-000000000002" hidden>
+        <div class="shell-row__places" data-for-module="a0004000-0000-0000-0000-000000000002" data-module-slug="accounts" hidden>
             <a class="shell-row__place" href="#/accounts" data-feature-id="a0004000-0000-0000-0000-000000000004">View Accounts</a>
         </div>
-        <div class="shell-row__places" data-for-module="a0004000-0000-0000-0000-000000000030" hidden>
+        <div class="shell-row__places" data-for-module="a0004000-0000-0000-0000-000000000030" data-module-slug="operations" hidden>
             <a class="shell-row__place" href="#/operations/pending" data-feature-id="a0004000-0000-0000-0000-000000000032">Pending Work Orders</a>
             <a class="shell-row__place" href="#/operations/scheduling" data-feature-id="a0004000-0000-0000-0000-000000000077">Scheduling</a>
             <a class="shell-row__place" href="#/operations/my-day" data-feature-id="a0004000-0000-0000-0000-000000000091">My day</a>
         </div>
-        <div class="shell-row__places" data-for-module="a0004000-0000-0000-0000-000000000040" hidden>
+        <div class="shell-row__places" data-for-module="a0004000-0000-0000-0000-000000000040" data-module-slug="administration" hidden>
             <a class="shell-row__place" href="#/administration" data-feature-id="a0004000-0000-0000-0000-000000000042">Policy and systems (a later leg)</a>
         </div>
-        <div class="shell-row__places" data-for-module="a0004000-0000-0000-0000-000000000050" hidden>
+        <div class="shell-row__places" data-for-module="a0004000-0000-0000-0000-000000000050" data-module-slug="finance" hidden>
             <a class="shell-row__place" href="#/finance" data-feature-id="a0004000-0000-0000-0000-000000000052">Billing and payments (a later leg)</a>
         </div>
-        <div class="shell-row__places" data-for-module="a0004000-0000-0000-0000-000000000060" hidden>
+        <div class="shell-row__places" data-for-module="a0004000-0000-0000-0000-000000000060" data-module-slug="performance" hidden>
             <a class="shell-row__place" href="#/performance" data-feature-id="a0004000-0000-0000-0000-000000000062">Dashboards and analysis (a later leg)</a>
         </div>
     </nav>
@@ -118,6 +121,15 @@
       working area is a class on this element, and a per-module theme is this class changing on
       navigation. Neither needs a rebuild.
     -->
+    <div class="shell-body">
+    <!-- THE SIDEBAR ZONE (SJ s58 leg 6 W2, his word 2026-11-06 "arm W2 as re-cut"; the stamped hi-fi frame: the side nav IS the front
+         door's short form). The rail of s39 left at s55 6b; this is not it coming back: no module tree is drawn here. It is a MOUNT
+         POINT for parts a blueprint places in the shell's `sidebar` zone (place_component admits header, sidebar, main for a part with
+         no parent), hidden while nothing mounts into it. A sidebar part is PINNED: shown on every route (wireRoutes below), because a
+         part that stands beside the content is the app's, not a screen's. The Realizer's nav is a list part placed here. -->
+    <aside id="sidebar-mount" class="pattern-mount shell-sidebar" data-zone="sidebar" aria-label="The side nav" hidden>
+        <!-- Sidebar parts mount here -->
+    </aside>
     <main id="app-content" class="app-content cds--white" role="main">
         <!-- NO BREADCRUMB (SJ s51 leg 3b, his chair 2026-09-07): the lit module and the lit function already
              say where you are, and the lit function is the way back (it returns to the list as it stands).
@@ -131,6 +143,7 @@
             <!-- Components mount here -->
         </div>
     </main>
+    </div>
 
     <!-- ═══ SCRIPTS ══════════════════════════════════════════════════════════════════════════ -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -166,6 +179,63 @@
     <script src="../account-list-view/list-view.js"></script>
 
     <script>
+        // THE CLIENT'S NAME (SJ s45, the window before David, 2026-11-16; finding 3). The name a client's staff see is
+        // the CLIENT'S, never the app's: the app's name is the model's and reads the same on every estate. The deploy
+        // button stamps the tenant's own name into app-config.js (__CLIENT_NAME__, a seam member beside the tenant's
+        // id); here it takes the three places a person reads it -- the tab, the header, the sign-in card. Unstamped
+        // (a Local dogfood app, a face whose button sets none), the app's name stands exactly as before.
+        (function () {
+            var ctx = window.AppContext || {};
+            var name = (typeof ctx.client_name === 'string') ? ctx.client_name.trim() : '';
+            if (!name || /^__[A-Z0-9_]+__$/.test(name)) { return; }
+            window.__shellDisplayName = name;
+            document.title = name;
+            var header = document.querySelector('cds-header');
+            if (header) { header.setAttribute('aria-label', name); }
+            var headerName = document.querySelector('cds-header-name');
+            if (headerName) { headerName.textContent = name; }
+        })();
+        // WHAT THIS CLIENT HAS RELEASED (SJ s45 Q-BC, 2026-11-17; finding 5, his word: "we don't want to show anything
+        // that is not ready"). Who a person is and what is ready are two facts. This is the second: a mark on a MODULE,
+        // per client, kept in the tenant's own row and stamped into app-config.js by the deploy button
+        // (__RELEASED_MODULES__, a seam member: module slugs joined by commas). A module not on the list is not drawn --
+        // its link and its row leave the page -- and its addresses do not open (the router's guard, below). Unstamped
+        // (a Local dogfood app, a face whose client carries no list), every module shows exactly as before.
+        // It hides; it does not lock: the data is guarded by the login and the grants, as always.
+        window.ShellModuleRoutes = [{"slug":"accounts","routes":["/accounts","/accounts/new","/accounts/:id","/accounts/:id/edit"]},{"slug":"operations","routes":["/operations/pending/:id/cancel","/operations/pending","/operations/pending/:id","/operations/pending/:id/defer","/operations/pending/:id/place","/operations/scheduling/:id","/operations/scheduling/:id/place-week","/operations/scheduling/:id/sequence","/operations/scheduling/:id/release","/operations/scheduling/days","/operations/scheduling","/operations/my-day"]},{"slug":"administration","routes":["/administration"]},{"slug":"finance","routes":["/finance"]},{"slug":"performance","routes":["/performance"]}];
+        window.ShellReleased = (function () {
+            var ctx = window.AppContext || {};
+            var raw = (typeof ctx.released_modules === 'string') ? ctx.released_modules.trim() : '';
+            var marked = !!raw && !/^__[A-Z0-9_]+__$/.test(raw);
+            var list = marked ? raw.split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean) : [];
+            // The module an address belongs to: the route whose fixed part is the LONGEST PREFIX of the address wins
+            // (/operations/pending/<id>/cancel is Operations'). '' = a module with no slug (it cannot be released);
+            // null = no module claims the address (the router's own not-found answers it).
+            function moduleOf(path) {
+                var p = String(path || '').split('?')[0];
+                var best = null, bestLen = -1;
+                (window.ShellModuleRoutes || []).forEach(function (m) {
+                    (m.routes || []).forEach(function (r) {
+                        var fixed = r.indexOf('/:') === -1 ? r : r.slice(0, r.indexOf('/:'));
+                        if (fixed && (p === fixed || p.indexOf(fixed + '/') === 0) && fixed.length > bestLen) {
+                            best = m.slug || ''; bestLen = fixed.length;
+                        }
+                    });
+                });
+                return best;
+            }
+            function allows(path) {
+                if (!marked) { return true; }
+                var slug = moduleOf(path);
+                return slug === null ? true : list.indexOf(slug) !== -1;
+            }
+            if (marked) {
+                document.querySelectorAll('.shell-modules__module[data-module-slug], .shell-row__places[data-module-slug]').forEach(function (el) {
+                    if (list.indexOf((el.getAttribute('data-module-slug') || '').toLowerCase()) === -1 && el.parentNode) { el.parentNode.removeChild(el); }
+                });
+            }
+            return { marked: marked, modules: list.slice(), moduleOf: moduleOf, allows: allows };
+        })();
         // THE BARE PAGE (SJ s52 leg 12, 2026-09-17; the Details sheet): opened with ?bare=1 the shell draws no header and no
         // row -- the page alone, so another page can frame it (the sitting frames the account's record narrowed to a
         // location over its pane; the technician's phone opens My day bare). Nothing else changes: the same mounts, the
@@ -477,6 +547,8 @@
                     host.setAttribute('data-component-id', m.componentId);
                     if (m.parentComponentId) { host.setAttribute('data-parent-component', m.parentSlug || m.parentComponentId); }
                     zoneEl.appendChild(host);
+                    // a sidebar part shows the sidebar (hidden while empty -- SJ s58 leg 6 W2)
+                    if (zoneEl.id === 'sidebar-mount') { zoneEl.hidden = false; document.body.setAttribute('data-shell-sidebar', '1'); }
 
                     var instance = new Cls();
                     var mounting = instance.mount(host);
@@ -567,7 +639,20 @@
             var nav = window.ShellNavigation;
             if (!nav || nav._syncHooked || typeof nav.navigate !== 'function') return;
             var original = nav.navigate;
-            nav.navigate = function () {
+            nav.navigate = function (path) {
+                // AN UNRELEASED MODULE'S ADDRESS DOES NOT OPEN (SJ s45 Q-BC): typed, bookmarked or handed by a part, it
+                // lands on the app's opening place instead, and the address bar says where the person is.
+                var gate = window.ShellReleased;
+                if (gate && gate.marked && !gate.allows(path)) {
+                    var home = window.ShellStartRoute;
+                    console.warn('[AppShell] "' + path + '" belongs to a module this client has not released -- ' +
+                                 (home ? 'opening "' + home + '" instead.' : 'nothing opened.'));
+                    if (!home || !gate.allows(home)) { return; }
+                    var landed = original.call(this, home, false);
+                    try { history.replaceState(null, '', '#' + home); } catch (ignored) { /* file: origins */ }
+                    try { syncModuleNav(); } catch (ignored) { /* the marks are cosmetic */ }
+                    return landed;
+                }
                 var result = original.apply(this, arguments);
                 try { syncModuleNav(); } catch (ignored) { /* the marks are cosmetic; the route already moved */ }
                 return result;
@@ -593,7 +678,9 @@
 
             mounts.forEach(function (m) {
                 if (m.verbCalled) { verbCalled[m.slug] = true; }
-                if (m.route) { (routed[m.route] = routed[m.route] || []).push(m.slug); }
+                // A SIDEBAR PART IS PINNED (SJ s58 leg 6 W2): it stands beside the content on every route, as the app's nav does;
+                // its feature's route says where it was placed, not where it shows.
+                if (m.route && m.zone !== 'sidebar') { (routed[m.route] = routed[m.route] || []).push(m.slug); }
                 else { pinned.push(m.slug); }
             });
 
@@ -708,8 +795,16 @@
                              .filter(function (r) { return routes.indexOf(r) !== -1; });
 
             var declared = '/accounts';
+            // A PARAMETERIZED ROUTE IS NEVER THE OPENING ROUTE (SJ s58 leg 6 W2, 2026-11-06): /blueprints/:id is a record's page, reached
+            // from a list, never from a nav (s39 Q8) -- opening on it literally handed ":id" to every part as a record. The app opens on
+            // its first place in nav order, as the row reads it.
+            if (declared && /\/:/.test(declared)) { declared = null; }
+            // WHAT THIS CLIENT HAS RELEASED (SJ s45 Q-BC): the app never opens on an unreleased module. navOrder is read
+            // from the row's links, and an unreleased module's links have already left the page.
+            var released = window.ShellReleased || { marked: false, allows: function () { return true; } };
+            if (declared && !released.allows(declared)) { declared = null; }
             var start = (declared && routes.indexOf(declared) !== -1) ? declared : navOrder[0];
-            if (!start) { start = routes[0]; }
+            if (!start) { start = routes.filter(function (r) { return r.indexOf('/:') === -1 && released.allows(r); })[0] || routes[0]; }
             if (declared && start !== declared) {
                 console.warn('[AppShell] declared default route "' + declared + '" has no mounted ' +
                              'component -- opening at "' + start + '" instead.');
@@ -717,11 +812,15 @@
             // A BOOKMARKED URL WINS (s37): the page opened at #/accounts/<id> goes there, not to the
             // default. The hash is matched against the registered patterns before it is trusted.
             var hash = (window.location.hash || '').slice(1);
-            if (hash && window.ShellNavigation._matchRoute(hash)) { start = hash; }
+            // The opening place stands BEFORE any bookmark is trusted: it is where a refused address lands.
+            window.ShellStartRoute = start;
+            var refused = !!hash && !released.allows(hash);
+            if (hash && !refused && window.ShellNavigation._matchRoute(hash)) { start = hash; }
             window.ShellNavigation.navigate(start, false);
             // The hash is the single source of truth: at boot with no hash the opening route is written
-            // into it (a bookmark then carries where the app opened, and the nav marks read it).
-            if (!window.location.hash || window.location.hash === '#') {
+            // into it (a bookmark then carries where the app opened, and the nav marks read it). A bookmark
+            // into an unreleased module is rewritten the same way: the bar says where the person is.
+            if (!window.location.hash || window.location.hash === '#' || refused) {
                 try { history.replaceState(null, '', '#' + start); } catch (ignored) { /* file: origins */ }
             }
             syncModuleNav();
@@ -850,11 +949,31 @@
             console.log('[AppShell] BLUEPRINT MODE on: hosts selectable, doors inert, regions offering a part');
         }
 
+        // THE APP'S PAGE SCRIPT (SJ s58 leg 6 W2, his word 2026-11-06 "arm W2 as re-cut"; the screen contract: "which part opens first is
+        // the HOST's; the app's rule lives in the app's face, never in the machine"). After the mounts and the routes stand, the shell
+        // loads ./page.js beside itself, if the app ships one, and hands it the page: the mounted parts, the manifest, the router and the
+        // context. The script is the app's one hand-kept file (the Realizer's hands the run down to its parts and opens the selector the
+        // state names). An app with no page.js is unchanged: the import fails quietly and the shell says so once.
+        function loadPageScript() {
+            import('./page.js').then(function (mod) {
+                if (mod && typeof mod.default === 'function') {
+                    mod.default({ components: window.ShellComponents || {}, mounts: window.ShellMounts || [], navigation: window.ShellNavigation, context: window.AppContext || {} });
+                    document.body.setAttribute('data-shell-page', '1');
+                    console.log('[AppShell] the app\'s page script stands (./page.js)');
+                } else { console.warn('[AppShell] ./page.js loaded but exports no default function -- nothing handed'); }
+            }).catch(function (err) {
+                var msg = String((err && err.message) || err);
+                if (/Failed to fetch dynamically imported module|Failed to load module script|error loading dynamically imported module|404/i.test(msg)) { console.log('[AppShell] no page script (./page.js): the shell alone hosts this app'); }
+                else { console.error('[AppShell] ./page.js failed:', err); }
+            });
+        }
+
         function bootGateSix() {
             if (window.AppShell && typeof window.AppShell.init === 'function') { window.AppShell.init(); }
             mountDeclaredComponents();
             wireRoutes();
             installBlueprintMode();
+            loadPageScript();
         }
 
         // THE SIGN-IN GATE (s31, 2026-08-19; ruling Q2 option A). Emitted only when the app
@@ -930,7 +1049,7 @@
                 gate.innerHTML =
                     '<form id="shell-signin-form" style="width:20rem;padding:2rem;' +
                     'background:var(--cds-layer-01,#262626);color:var(--cds-text-primary,#f4f4f4);">' +
-                    '<h1 style="font-size:1.25rem;margin:0 0 0.25rem 0;">Demo Pest Control</h1>' +
+                    '<h1 id="shell-signin-name" style="font-size:1.25rem;margin:0 0 0.25rem 0;">Demo Pest Control</h1>' +
                     '<p style="font-size:0.875rem;margin:0 0 1.5rem 0;color:var(--cds-text-secondary,#c6c6c6);">Sign in to continue</p>' +
                     '<label style="display:block;font-size:0.75rem;margin-bottom:0.25rem;">Email</label>' +
                     '<input id="shell-signin-email" type="email" autocomplete="username" required ' +
@@ -943,6 +1062,8 @@
                     '<p id="shell-signin-error" role="alert" style="min-height:1.25rem;font-size:0.75rem;color:#ff8389;margin:0.75rem 0 0 0;"></p>' +
                     '</form>';
                 document.body.appendChild(gate);
+                // The card names the CLIENT when the deploy stamped one (set as text, never as markup).
+                if (window.__shellDisplayName) { document.getElementById('shell-signin-name').textContent = window.__shellDisplayName; }
                 document.getElementById('shell-signin-form').addEventListener('submit', function (e) {
                     e.preventDefault();
                     var err = document.getElementById('shell-signin-error');

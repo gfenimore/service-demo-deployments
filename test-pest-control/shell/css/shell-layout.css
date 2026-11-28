@@ -153,6 +153,43 @@ cds-header-name {
     color: var(--cds-text-primary);
 }
 
+/* ── the sidebar zone (SJ s58 leg 6 W2, 2026-11-06) ───────────────────────────────────────────
+   A mount point for parts a blueprint places in the shell's `sidebar` zone (the Realizer's nav of
+   blueprints, the stamped hi-fi frame). Hidden while empty; when a part mounts, the body is a row:
+   the sidebar a fixed column at the left, the content taking the rest. Carbon's layer tokens; the
+   sidebar scrolls on its own under the fixed header and the sticky row. */
+.shell-body {
+    display: flex;
+    align-items: stretch;
+}
+
+.shell-sidebar {
+    flex: 0 0 16rem;
+    width: 16rem;
+    padding: 1rem 0.5rem;
+    background: var(--cds-layer-01, #f4f4f4);
+    border-right: 1px solid var(--cds-border-subtle-01, #e0e0e0);
+    color: var(--cds-text-primary, #161616);
+    position: sticky;
+    top: 5.5rem;
+    align-self: flex-start;
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+}
+
+.shell-sidebar[hidden] {
+    display: none;
+}
+
+body[data-shell-sidebar] .app-content {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+body[data-shell-bare] .shell-sidebar {
+    display: none !important;
+}
+
 /* A phone: the header's brand tightens, the content's gutter narrows; the row wraps on its own. */
 @media (max-width: 671px) {
     .shell-row {
