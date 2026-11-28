@@ -465,3 +465,61 @@
   outline: 2px solid var(--blueprint-accent, #0f62fe);
   outline-offset: -1px;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   THE SWITCH (1.2.0; SJ s58 leg 6 W4, R0.1) and THE DRILL (R2, R9)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.blueprint-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  font-size: 0.875rem;
+  color: var(--blueprint-text-secondary, #525252);
+  cursor: pointer;
+}
+
+.blueprint-switch input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--blueprint-accent, #0f62fe);
+  cursor: pointer;
+}
+
+tr.blueprint-drill > td {
+  background: var(--blueprint-bg-subtle, #f4f4f4);
+  padding: 0.75rem 1rem 1rem;
+  cursor: default;
+}
+
+.blueprint-drill-band {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.blueprint-drill-band h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.blueprint-drill-count,
+.blueprint-drill-empty {
+  font-size: 0.8125rem;
+  color: var(--blueprint-text-secondary, #525252);
+}
+
+.blueprint-drill-table {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.blueprint-drill-table td {
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
