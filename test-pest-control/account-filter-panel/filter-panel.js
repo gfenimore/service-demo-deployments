@@ -13,7 +13,7 @@
 
   // The markup this panel renders, produced by filter-panel.html.hbs during generation. It is
   // handed over rather than duplicated so the .html template stays the single source of the markup.
-  const MARKUP = "<!-- FILTER-PANEL-001: Composable Filter Panel Pattern -->\n<!-- Part of the Pattern Factory Language -->\n<div id=\"account-filters\" class=\"filter-panel filter-panel--minimal\">\n    <div class=\"filter-panel__header\">\n        <h3 class=\"filter-panel__title\">Account Filters</h3>\n    </div>\n    \n    <div class=\"filter-panel__body\">\n        \n        <div class=\"filter-panel__controls filter-panel__controls--horizontal\">\n            <div class=\"filter-grid filter-grid--cols-3\">\n                <div class=\"filter-control\" data-field=\"status\">\n                    <label class=\"filter-label\" for=\"filter-status\">\n                        Status\n                        \n                    </label>\n                    \n                    <select \n                        id=\"filter-status\" \n                        name=\"status\"\n                        class=\"filter-input filter-input--select\"\n                        \n                        data-operator=\"eq\">\n                        <option value=\"\">All Status</option>\n                        <option value=\"active\">Active</option>\n                        <option value=\"inactive\">Inactive</option>\n                    </select>\n                    \n                    \n                    \n                    \n                    \n                </div>\n                <div class=\"filter-control\" data-field=\"service_frequency\">\n                    <label class=\"filter-label\" for=\"filter-service_frequency\">\n                        Service frequency\n                        \n                    </label>\n                    \n                    <select \n                        id=\"filter-service_frequency\" \n                        name=\"service_frequency\"\n                        class=\"filter-input filter-input--select\"\n                        \n                        data-operator=\"eq\">\n                        <option value=\"\">All Service frequency</option>\n                        <option value=\"annual\">Annual</option>\n                        <option value=\"monthly\">Monthly</option>\n                        <option value=\"quarterly\">Quarterly</option>\n                    </select>\n                    \n                    \n                    \n                    \n                    \n                </div>\n                <div class=\"filter-control\" data-field=\"geographic_areas\">\n                    <label class=\"filter-label\" for=\"filter-geographic_areas\">\n                        Geographic area\n                        \n                    </label>\n                    \n                    <select \n                        id=\"filter-geographic_areas\" \n                        name=\"geographic_areas\"\n                        class=\"filter-input filter-input--select\"\n                        \n                        data-operator=\"cs\">\n                        <option value=\"\">All Geographic area</option>\n                        <option value=\"Bree-land\">Bree-land</option>\n                        <option value=\"The Shire\">The Shire</option>\n                    </select>\n                    \n                    \n                    \n                    \n                    \n                </div>\n            </div>\n        </div>\n        \n        <div class=\"filter-panel__actions\">\n            \n            <button class=\"btn btn--secondary filter-clear\">\n                Clear All\n            </button>\n            \n        </div>\n    </div>\n    \n    <div class=\"filter-panel__status\">\n        <span class=\"active-filter-count\">No filters applied</span>\n    </div>\n</div>\n\n<!-- This is a composable pattern - it emits events for other patterns to consume -->\n<!-- Events emitted: filter-changed, filter-cleared, filter-saved, filter-loaded -->";
+  const MARKUP = "<!-- FILTER-PANEL-001: Composable Filter Panel Pattern -->\n<!-- Part of the Pattern Factory Language -->\n<div id=\"account-filters\" class=\"filter-panel filter-panel--minimal\">\n    <div class=\"filter-panel__header\">\n        <h3 class=\"filter-panel__title\">Account Filters</h3>\n    </div>\n    \n    <div class=\"filter-panel__body\">\n        \n        <div class=\"filter-panel__controls filter-panel__controls--horizontal\">\n            <div class=\"filter-grid filter-grid--cols-3\">\n                <div class=\"filter-control\" data-field=\"status\">\n                    <label class=\"filter-label\" for=\"filter-status\">\n                        Status\n                        \n                    </label>\n                    \n                    <select \n                        id=\"filter-status\" \n                        name=\"status\"\n                        class=\"filter-input filter-input--select\"\n                        \n                        data-operator=\"eq\">\n                        <option value=\"\">All Status</option>\n                        <option value=\"active\">Active</option>\n                        <option value=\"inactive\">Inactive</option>\n                    </select>\n                    \n                    \n                    \n                    \n                    \n                </div>\n                <div class=\"filter-control\" data-field=\"service_frequency\">\n                    <label class=\"filter-label\" for=\"filter-service_frequency\">\n                        Service frequency\n                        \n                    </label>\n                    \n                    <select \n                        id=\"filter-service_frequency\" \n                        name=\"service_frequency\"\n                        class=\"filter-input filter-input--select\"\n                        \n                        data-operator=\"eq\">\n                        <option value=\"\">All Service frequency</option>\n                        <option value=\"annual\">Annual</option>\n                        <option value=\"monthly\">Monthly</option>\n                        <option value=\"quarterly\">Quarterly</option>\n                    </select>\n                    \n                    \n                    \n                    \n                    \n                </div>\n                <div class=\"filter-control\" data-field=\"geographic_areas\">\n                    <label class=\"filter-label\" for=\"filter-geographic_areas\">\n                        Geographic area\n                        \n                    </label>\n                    \n                    <select \n                        id=\"filter-geographic_areas\" \n                        name=\"geographic_areas\"\n                        class=\"filter-input filter-input--select\"\n                        \n                        data-operator=\"cs\" data-choices=\"pending\">\n                        <option value=\"\">All Geographic area</option>\n                    </select>\n                    \n                    \n                    \n                    \n                    \n                </div>\n            </div>\n        </div>\n        \n        <div class=\"filter-panel__actions\">\n            \n            <button class=\"btn btn--secondary filter-clear\">\n                Clear All\n            </button>\n            \n        </div>\n    </div>\n    \n    <div class=\"filter-panel__status\">\n        <span class=\"active-filter-count\">No filters applied</span>\n    </div>\n</div>\n\n<!-- This is a composable pattern - it emits events for other patterns to consume -->\n<!-- Events emitted: filter-changed, filter-cleared, filter-saved, filter-loaded -->";
 
 class AccountFilterPanelUI {
     constructor(config) {
@@ -67,16 +67,14 @@ class AccountFilterPanelUI {
     "type": "select",
     "operator": "cs",
     "placeholder": "Filter by Geographic Areas",
-    "options": [
-      {
-        "label": "Bree-land",
-        "value": "Bree-land"
-      },
-      {
-        "label": "The Shire",
-        "value": "The Shire"
-      }
-    ]
+    "optionsFrom": {
+      "schema": "services_template",
+      "table": "geographic_area",
+      "value": "name",
+      "label": "name",
+      "tenantScoped": true,
+      "destination": "services_template.geographic_area"
+    }
   }
 ],
             features: {
@@ -141,6 +139,8 @@ class AccountFilterPanelUI {
         this.loadDefaultValues();
         this.updateStatus();
         this._mounted = true;
+        // a context that arrived before the markup did: the choices are asked for now
+        if (this.context) this.loadChoices();
 
         this.emit('component:ready', {
             id: this.id,
@@ -180,7 +180,115 @@ class AccountFilterPanelUI {
         this.context = context || {};
         // A filter panel reads no data of its own -- it emits filter-changed for whichever view
         // pattern consumes it. It takes the context so the contract is uniform across patterns.
+        // 1.1.0: THIS panel reads one thing -- the choices of a filter that names their source. The context says who is
+        // asking, so the read begins here.
+        this.loadChoices();
         return this;
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // CHOICES READ FROM THEIR SOURCE (1.1.0, SJ s60 leg 1)
+    // ═══════════════════════════════════════════════════════════════════
+    // A filter that names `options_from` lists no choice in its settings. The page asks the source when the context
+    // arrives, as whoever is signed in, so the choices are the client's own data: a choice added to the source is
+    // offered at the next open with no file drawn again. Until s60 every choice was fixed when the screen was drawn,
+    // and the chain carried one client's names to every other.
+
+    // The client the read goes through: the shell's own (its token read fresh per request), on this panel's schema.
+    // A shell that publishes no ShellData gets a client of this panel's own, the way a list makes one.
+    choicesClient() {
+        const schema = 'services_template';
+        const sb = (this.context && this.context.supabase) || (window.AppContext && window.AppContext.supabase) || null;
+        if (window.ShellData) {
+            const shellSchema = (window.AppContext && window.AppContext.supabase && window.AppContext.supabase.schema) || 'public';
+            return shellSchema === schema ? window.ShellData : window.ShellData.schema(schema);
+        }
+        if (this._choicesClient) return this._choicesClient;
+        if (!sb || !sb.url || !sb.anonKey || !window.supabase || !window.supabase.createClient) return null;
+        this._choicesClient = window.supabase.createClient(sb.url, sb.anonKey, {
+            db: { schema: schema },
+            global: { headers: (window.AppContext && window.AppContext.authHeaders) || {} }
+        });
+        return this._choicesClient;
+    }
+
+    // Ask every source once per asker. The same tenant and role asking again changes nothing, so a route change that
+    // re-hands the context does not re-read; a different asker does.
+    async loadChoices() {
+        if (!this.root) return;            // not mounted yet: mount() asks again
+        const ctx = this.context || {};
+        const asker = [ctx.tenant_id || '', ctx.role || '', ctx.user_id || ''].join('|');
+        if (this._choicesAsker === asker) return;
+        const client = this.choicesClient();
+        if (!client) return;               // no client yet: the next context asks again
+        this._choicesAsker = asker;
+        for (const filter of this.config.filters) {
+            if (filter.optionsFrom) await this.loadChoicesFor(filter, client, ctx);
+        }
+    }
+
+    async loadChoicesFor(filter, client, ctx) {
+        const src = filter.optionsFrom;
+        const select = this.root && this.root.querySelector(`select[name="${filter.field}"]`);
+        if (!select) return;
+        select.setAttribute('data-choices', 'loading');
+        try {
+            const columns = src.label === src.value ? src.value : `${src.value},${src.label}`;
+            let query = client.from(src.table).select(columns).order(src.label, { ascending: true });
+            if (src.tenantScoped) {
+                if (!ctx.tenant_id) throw new Error('the context names no tenant');
+                query = query.eq('tenant_id', ctx.tenant_id);
+            }
+            const { data, error } = await query;
+            if (error) throw new Error(error.message || String(error));
+            const seen = new Set();
+            const options = [];
+            (data || []).forEach(row => {
+                const value = row[src.value];
+                if (value === null || value === undefined || value === '' || seen.has(String(value))) return;
+                seen.add(String(value));
+                const label = row[src.label];
+                options.push({ value: value, label: (label === null || label === undefined || label === '') ? String(value) : String(label) });
+            });
+            // the applied-filter tag names a choice by its label, read from here
+            filter.options = options;
+            this.renderChoices(select, filter, options);
+            select.setAttribute('data-choices', 'loaded');
+            select.removeAttribute('title');
+        } catch (e) {
+            // A failed read must LOOK failed: the select says so in words, and offers nothing it did not read.
+            const message = (e && e.message) || String(e);
+            filter.options = [];
+            this.renderChoices(select, filter, []);
+            const note = document.createElement('option');
+            note.disabled = true;
+            note.value = '';
+            note.textContent = 'The choices could not be read';
+            select.appendChild(note);
+            select.setAttribute('data-choices', 'failed');
+            select.setAttribute('title', `The choices could not be read from ${src.destination}: ${message}`);
+            console.error(`[AccountFilterPanelUI] choices for "${filter.field}" could not be read from ${src.destination}:`, message);
+            this._choicesAsker = null;     // the next context asks again
+            this.emit('choices-failed', { source: this.id, field: filter.field, destination: src.destination, message: message });
+        }
+    }
+
+    // The first option ("All ...") is the markup's and stays; the rest are what the source answered.
+    renderChoices(select, filter, options) {
+        const held = select.value;
+        while (select.options.length > 1) select.remove(1);
+        options.forEach(o => {
+            const el = document.createElement('option');
+            el.value = String(o.value);
+            el.textContent = o.label;
+            select.appendChild(el);
+        });
+        if (held === '') return;
+        if (options.some(o => String(o.value) === held)) {
+            select.value = held;           // the choice the user held is still offered: it stays
+        } else {
+            this.removeFilter(filter.field); // it is gone from the source: its condition goes with it
+        }
     }
 
     // ═══════════════════════════════════════════════════════════════════
