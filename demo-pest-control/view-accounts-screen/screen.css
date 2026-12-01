@@ -55,3 +55,45 @@
 #account-screen .screen__region:empty {
     display: none;
 }
+
+/* THE CONSTANT SELECTORS (SJ s58 window 1c; screen grammar 43): the labels sit flush above their region, one shown at a time.
+   Monochrome: the selected label is bold over a heavy rule, the rest regular over a hairline. */
+#account-screen .screen__selectors {
+    display: flex;
+    gap: 0;
+    margin-bottom: -1rem;
+    border-bottom: 1px solid var(--cds-border-subtle, #c6c6c6);
+}
+
+#account-screen .screen__selector {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 0.75rem 1rem;
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.125rem;
+    color: var(--cds-text-secondary, #525252);
+    cursor: pointer;
+}
+
+#account-screen .screen__selector--selected {
+    font-weight: 600;
+    color: var(--cds-text-primary, #161616);
+    border-bottom-color: var(--cds-border-strong, #161616);
+}
+
+#account-screen .screen__selector:focus-visible {
+    outline: 2px solid var(--cds-focus, #0f62fe);
+    outline-offset: -2px;
+}
+
+#account-screen .screen__region[data-one-at-a-time] {
+    padding-top: 1rem;
+}
+
+#account-screen .screen__region[data-one-at-a-time] > [hidden] {
+    display: none;
+}
