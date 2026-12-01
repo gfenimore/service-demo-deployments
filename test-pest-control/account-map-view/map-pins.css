@@ -54,7 +54,10 @@
 #service-location-map .map-pins__ground {
     position: relative;
     width: 100%;
-    height: clamp(22rem, 62vh, 44rem);
+    /* THE MAP STANDS IN THE WINDOW (1.1.0, SJ s60 Q18): the component sets the height so the map's bottom edge is the window's
+       bottom edge (stand()); this is the least height, and the height before the first look. */
+    height: 320px;
+    min-height: 320px;
     border: 1px solid var(--cds-border-subtle, #c6c6c6);
     background: var(--cds-layer, #f4f4f4);
     box-sizing: border-box;
@@ -142,6 +145,48 @@
 
 #service-location-map .map-pins__card-fact dd {
     margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* A SHARED SPOT'S CARD (1.1.0): each row that stands on the spot, its name a link, a quiet line under it. Eight rows show; more
+   scroll inside the card. On a low map the list is shorter still, so the whole card stands inside the map. */
+#service-location-map .map-pins__card-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: min(25rem, calc(var(--mp-ground-h, 320px) - 8.5rem));
+    overflow-y: auto;
+}
+
+#service-location-map .map-pins__card-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 0.375rem 0;
+    border-top: 1px solid var(--cds-border-subtle, #e0e0e0);
+}
+
+#service-location-map .map-pins__card-row-link,
+#service-location-map .map-pins__card-row-name {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+#service-location-map .map-pins__card-row-link {
+    color: var(--cds-link-primary, #0f62fe);
+    text-decoration: underline;
+}
+
+#service-location-map .map-pins__card-row-link:focus-visible {
+    outline: 2px solid var(--cds-focus, #0f62fe);
+    outline-offset: 2px;
+}
+
+#service-location-map .map-pins__card-row-line {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--cds-text-secondary, #525252);
     overflow-wrap: anywhere;
 }
 
