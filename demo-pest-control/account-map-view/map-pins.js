@@ -12,6 +12,9 @@
  *   - hears a filter panel on the page (filter:filter-changed, filter:filter-cleared) and applies its conditions UNDER the role's
  *     own filters, exactly as a list does; shares its typed term with the other parts of the same screen (search:term-changed);
  *   - opens a small read-only card at a clicked pin, with at most one link to the record's own page;
+ *   - ONE PIN FOR A SHARED SPOT (1.1.0, SJ s60 leg 3): rows whose two coordinates are EXACTLY the same share one pin that shows
+ *     their number, and its card lists each of them with a link of its own; nearness groups nothing, at any zoom;
+ *   - STANDS IN THE WINDOW (1.1.0, s60 Q18): its bottom edge is the window's bottom edge, never under its least height;
  *   - asks NOTHING before it is shown: behind a screen's selectors it remembers the condition it hears and reads when first shown.
  *
  * WHAT IT NEVER DOES: write. It carries no door.
@@ -22,7 +25,7 @@
 
   // The markup this component renders, produced by map-pins.html.hbs during generation and handed over so the .html template
   // stays the single source of it.
-  var MARKUP = "<!-- MAP OF PINS (map-pins-001): one pin for every row of services_template.v_account_place_pin that carries coordinates (SJ s60 leg 2). -->\n<!-- Component ID: a0004000-0000-0000-0000-000000000093 -->\n<div id=\"service-location-map\" class=\"map-pins\" data-map-pins=\"a0004000-0000-0000-0000-000000000093\" data-pattern=\"map-pins-001\" data-reads=\"services_template.v_account_place_pin\">\n    <div class=\"map-pins__bar\">\n        <input type=\"search\" class=\"map-pins__search\" data-mp=\"search\" placeholder=\"Search accounts...\" aria-label=\"Search accounts...\">\n        <span class=\"map-pins__count\" data-mp=\"count\" role=\"status\" aria-live=\"polite\"></span>\n    </div>\n    <div class=\"map-pins__ground\" data-mp=\"map\" data-mp-state=\"idle\" data-mp-pins=\"0\" data-mp-unpinned=\"0\"></div>\n</div>\n";
+  var MARKUP = "<!-- MAP OF PINS (map-pins-001): one pin for every row of services_template.v_account_place_pin that carries coordinates (SJ s60 leg 2). -->\n<!-- Component ID: a0004000-0000-0000-0000-000000000093 -->\n<div id=\"service-location-map\" class=\"map-pins\" data-map-pins=\"a0004000-0000-0000-0000-000000000093\" data-pattern=\"map-pins-001\" data-reads=\"services_template.v_account_place_pin\">\n    <div class=\"map-pins__bar\">\n        <input type=\"search\" class=\"map-pins__search\" data-mp=\"search\" placeholder=\"Search accounts...\" aria-label=\"Search accounts...\">\n        <span class=\"map-pins__count\" data-mp=\"count\" role=\"status\" aria-live=\"polite\"></span>\n    </div>\n    <div class=\"map-pins__ground\" data-mp=\"map\" data-mp-state=\"idle\" data-mp-pins=\"0\" data-mp-spots=\"0\" data-mp-unpinned=\"0\"></div>\n</div>\n";
   var CONFIG = {
   "schema": "services_template",
   "table": "v_account_place_pin",
@@ -107,6 +110,12 @@
       "label": "Open the account",
       "key": "account_id",
       "record_route": null
+    },
+    "shared": {
+      "fields": [
+        "street_address",
+        "city"
+      ]
     }
   },
   "noun": {
@@ -267,6 +276,10 @@
   // THE BLANK GROUND: with no key on the deployment the pins stand on a plain ground and nothing of the map's is called.
   var BLANK_STYLE = { version: 8, name: 'blank ground', sources: {}, layers: [{ id: 'ground', type: 'background', paint: { 'background-color': '#f4f4f4' } }] };
   var SOURCE = 'mp-places', LAYER = 'mp-pins', LAYER_ON = 'mp-pins-on', PIN = 'mp-pin', PIN_ON = 'mp-pin-on';
+  // The pin of a SHARED SPOT carries its number, so there is one image for each number met (made when first needed).
+  var PIN_MANY = 'mp-pin-n-', PIN_MANY_ON = 'mp-pin-on-n-';
+  // THE MAP STANDS IN THE WINDOW (s60 Q18): its least height, and the gap kept under it, in pixels.
+  var GROUND_LEAST = 320, GROUND_MARGIN = 16;
   var SEARCH_PAUSE_MS = 300;
   // The event one typed term travels on between the parts of ONE screen (a list and a map behind the same selectors).
   var TERM_EVENT = 'search:term-changed';
@@ -329,6 +342,29 @@
     return { width: c.width, height: c.height, data: d.data };
   }
 
+  // The pin of a SHARED SPOT: the same teardrop, a little larger, with the number of rows it stands for in its head where a
+  // single pin carries its dot. The number is drawn here, on a canvas, so it needs no font of the map's (a blank ground has none).
+  function manyImage(fill, n) {
+    var w = 36, h = 48, r = 2;
+    var c = document.createElement('canvas'); c.width = w * r; c.height = h * r;
+    var g = c.getContext('2d'); g.scale(r, r);
+    g.beginPath();
+    g.moveTo(18, 46.5);
+    g.bezierCurveTo(18, 46.5, 4, 28, 4, 17);
+    g.arc(18, 17, 14, Math.PI, 0, false);
+    g.bezierCurveTo(32, 28, 18, 46.5, 18, 46.5);
+    g.closePath();
+    g.fillStyle = fill; g.fill();
+    g.lineWidth = 1.5; g.strokeStyle = '#ffffff'; g.stroke();
+    var text = n > 99 ? '99+' : String(n);
+    g.fillStyle = '#ffffff';
+    g.font = '700 ' + (text.length > 2 ? 11 : (text.length > 1 ? 13 : 15)) + 'px "Segoe UI", Helvetica, Arial, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, 18, 17.5);
+    var d = g.getImageData(0, 0, c.width, c.height);
+    return { width: c.width, height: c.height, data: d.data };
+  }
+
   class ServiceLocationMapPinsUI {
     constructor() {
       this.id = 'service-location-map';
@@ -348,6 +384,9 @@
       this.pinned = [];
       this.byKey = {};
       this.unpinned = 0;
+      // THE SPOTS: the pinned rows by where they stand. Rows on EXACTLY the same coordinates are one spot, and one pin.
+      this.spots = [];
+      this.spotByKey = {};
       this.state = 'idle';            // idle | loading | ready | failed
       this.failure = null;            // the words of a failed read or a map that could not be drawn
       this.dirty = true;              // the condition changed since the last read (or nothing has been read yet)
@@ -359,7 +398,8 @@
       this.map = null;
       this._mapBuilding = null;
       this.ground = null;             // tiles | blank
-      this.selected = null;           // the key of the pin whose card is open
+      this.selected = null;           // the key of the spot whose card is open
+      this._cardHolds = '';           // the rows that card lists, as their keys
       this._popup = null;
 
       this._docHandlers = [];
@@ -415,14 +455,15 @@
         self.changed();
       });
 
-      // SHOWN, HIDDEN, RESIZED: the map is built and read when its ground first has a size, and fitted to it again after.
+      // SHOWN, HIDDEN, RESIZED: the map is built and read when its ground first has a size, and fitted to it again after. The
+      // PAGE is watched too (1.1.0): the map stands in the window, so a panel above it that opens or closes moves its top.
       if (typeof ResizeObserver !== 'undefined') {
         this._observer = new ResizeObserver(function () { self.sync(); });
         this._observer.observe(this.groundEl);
-      } else {
-        this._onResize = function () { self.sync(); };
-        window.addEventListener('resize', this._onResize);
+        if (document.body) this._observer.observe(document.body);
       }
+      this._onResize = function () { self.sync(); };
+      window.addEventListener('resize', this._onResize);
 
       this.renderCount();
       this.syncSoon();
@@ -446,7 +487,7 @@
       this.root = null; this.container = null; this.countEl = null; this.groundEl = null; this.searchEl = null;
       this._mounted = false;
       // the condition and the client survive unmount; the answer does not
-      this.rows = []; this.pinned = []; this.byKey = {}; this.unpinned = 0;
+      this.rows = []; this.pinned = []; this.byKey = {}; this.unpinned = 0; this.spots = []; this.spotByKey = {};
       this.state = 'idle'; this.failure = null; this.dirty = true; this._drawPending = false;
     }
 
@@ -526,12 +567,26 @@
     // Do what is owed, and only when shown: fit the map to its ground, read when the condition changed, draw an answer that waits.
     sync() {
       if (!this._mounted || this.offRoute() || !this.isShown()) return;
+      this.stand();
       if (this.map) { try { this.map.resize(); } catch (ignored) { /* the map keeps its size */ } }
       if (this.dirty) {
         if (this.context && this.dataClient()) this.load();
       } else if (this._drawPending) {
         this.draw();
       }
+    }
+
+    // THE MAP STANDS IN THE WINDOW (1.1.0, SJ s60 Q18): its bottom edge is the window's bottom edge, and it is never lower than
+    // its least height. Measured from the top of the PAGE, not of the window, so scrolling changes nothing. Before this the ground
+    // asked for a share of the window's height whatever stood above it, and its middle -- where one pin left by a filter is put --
+    // could lie under the window's edge.
+    stand() {
+      if (!this.groundEl || !this.root) return;
+      var top = this.groundEl.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+      var tall = Math.max(GROUND_LEAST, Math.floor(window.innerHeight - top - GROUND_MARGIN));
+      if (Math.abs(tall - this.groundEl.offsetHeight) < 1) return;
+      this.groundEl.style.height = tall + 'px';
+      this.root.style.setProperty('--mp-ground-h', tall + 'px');
     }
 
     // ---- the read ----------------------------------------------------------------------------------------------------------
@@ -620,14 +675,25 @@
           var pin = { key: key, lat: lat, lng: lng, row: row };
           pinned.push(pin); byKey[key] = pin;
         });
+        // ONE PIN FOR A SHARED SPOT (1.1.0): rows whose two coordinates are EXACTLY the same stand on one spot. Nearness groups
+        // nothing. A spot is named by the first of its rows in the read's order, so a spot of one row is that row, as before.
+        var spots = [], at = {}, spotByKey = {};
+        pinned.forEach(function (pin) {
+          var where = pin.lat + ',' + pin.lng;
+          var spot = at[where];
+          if (!spot) { spot = at[where] = { key: pin.key, lat: pin.lat, lng: pin.lng, pins: [] }; spots.push(spot); spotByKey[spot.key] = spot; }
+          spot.pins.push(pin);
+          pin.spot = spot;
+        });
         this.rows = rows; this.pinned = pinned; this.byKey = byKey; this.unpinned = unpinned; this.failure = null;
+        this.spots = spots; this.spotByKey = spotByKey;
         await this.draw();
         if (seq !== this._seq) return;
         this.container.dispatchEvent(new CustomEvent('blueprint:loaded', { detail: { count: pinned.length, total: rows.length, unpinned: unpinned }, bubbles: true, composed: true }));
       } catch (e) {
         if (seq !== this._seq || !this._mounted) return;
         // A FAILED READ LOOKS FAILED: the line says so, and no pin of an older answer stays on the map.
-        this.rows = []; this.pinned = []; this.byKey = {}; this.unpinned = 0;
+        this.rows = []; this.pinned = []; this.byKey = {}; this.unpinned = 0; this.spots = []; this.spotByKey = {};
         this.failure = 'The ' + CONFIG.noun.many + ' could not be read from ' + CONFIG.destination + ': ' + ((e && e.message) || String(e));
         this.closeCard();
         this.putPins();
@@ -648,7 +714,8 @@
       var map = await this.ensureMap();
       if (!this._mounted || seq !== this._seq) return;   // a newer read draws itself
       if (!map) { this.setState('failed'); return; }
-      if (this.selected && !this.byKey[this.selected]) this.closeCard();
+      // a card stays open only while its spot still holds exactly the rows it lists
+      if (this.selected && this.holds(this.spotByKey[this.selected]) !== this._cardHolds) this.closeCard();
       this.putPins();
       this.fit();
       this.setState('ready');
@@ -715,10 +782,11 @@
         if (!map.hasImage(PIN)) map.addImage(PIN, pinImage('#161616'), { pixelRatio: 2 });
         if (!map.hasImage(PIN_ON)) map.addImage(PIN_ON, pinImage('#0f62fe'), { pixelRatio: 2 });
         map.addSource(SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-        // EVERY PIN IS DRAWN: pins that share a spot overlap, none is dropped for another (grouping is not in this round).
-        var layout = { 'icon-image': PIN, 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true };
+        // EVERY SPOT IS DRAWN: pins that stand NEAR each other may overlap, and none is dropped for another. Rows on exactly the
+        // same spot are ONE pin that carries their number (putPins names each spot's image).
+        var layout = { 'icon-image': ['get', 'i'], 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true };
         map.addLayer({ id: LAYER, type: 'symbol', source: SOURCE, layout: layout });
-        map.addLayer({ id: LAYER_ON, type: 'symbol', source: SOURCE, filter: ['==', ['get', 'k'], ''], layout: Object.assign({}, layout, { 'icon-image': PIN_ON }) });
+        map.addLayer({ id: LAYER_ON, type: 'symbol', source: SOURCE, filter: ['==', ['get', 'k'], ''], layout: Object.assign({}, layout, { 'icon-image': ['get', 'o'] }) });
         map.on('click', LAYER, function (e) {
           var f = e.features && e.features[0];
           if (f && f.properties) self.openCard(String(f.properties.k), 'click');
@@ -742,10 +810,22 @@
       return map;
     }
 
-    // The pins as the map's source: one feature for every row that carries coordinates. With no map (or a failed read) nothing.
+    // The pins as the map's source: one feature for every SPOT -- a row that carries coordinates, or the several rows that stand
+    // on exactly the same ones (n says how many, and the pin shows it). With no map (or a failed read) nothing.
     putPins() {
-      var features = this.pinned.map(function (p) {
-        return { type: 'Feature', geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { k: p.key } };
+      var map = this.map;
+      var features = this.spots.map(function (s) {
+        var n = s.pins.length;
+        if (n > 1 && map) {
+          try {
+            if (!map.hasImage(PIN_MANY + n)) map.addImage(PIN_MANY + n, manyImage('#161616', n), { pixelRatio: 2 });
+            if (!map.hasImage(PIN_MANY_ON + n)) map.addImage(PIN_MANY_ON + n, manyImage('#0f62fe', n), { pixelRatio: 2 });
+          } catch (e) { console.warn(LABEL + ' the pin of a shared spot could not be drawn: ' + e.message); }
+        }
+        return {
+          type: 'Feature', geometry: { type: 'Point', coordinates: [s.lng, s.lat] },
+          properties: { k: s.key, n: n, i: n > 1 ? PIN_MANY + n : PIN, o: n > 1 ? PIN_MANY_ON + n : PIN_ON }
+        };
       });
       var collection = { type: 'FeatureCollection', features: features };
       if (this.groundEl) this.groundEl.__mpGeo = collection;
@@ -770,21 +850,104 @@
 
     // ---- a pin's card ------------------------------------------------------------------------------------------------------
 
+    // The rows a spot holds, as their keys in the read's order ('' for no spot): what an open card was built from.
+    holds(spot) {
+      return spot ? spot.pins.map(function (p) { return p.key; }).join('|') : '';
+    }
+
+    // THE ONE LINK of a row: it moves to the record's own page, the list's row click -- the id rides on the page's navigation
+    // event and the shell moves to the record route. Null when the settings name no link or the row has no id for it.
+    linkTo(row, text, cls, mark) {
+      var self = this, link = CONFIG.card.link;
+      if (!link || row[link.key] === null || row[link.key] === undefined || row[link.key] === '') return null;
+      var id = String(row[link.key]);
+      var route = link.record_route ? link.record_route.replace(/:[^/]+/, encodeURIComponent(id)) : null;
+      var a = el('a', cls, text);
+      a.setAttribute('data-mp', mark);
+      a.setAttribute('data-id', id);
+      a.href = route ? '#' + route : '#';
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        self.container.dispatchEvent(new CustomEvent('blueprint:navigate', {
+          detail: { route: route || ('/service_location/' + id), id: id, record_route: link.record_route || null, params: { mode: 'view', record: row } },
+          bubbles: true, composed: true
+        }));
+      });
+      return a;
+    }
+
+    // A SHARED SPOT'S CARD (1.1.0), read only: how many stand here, then each of them by its title, A to Z, as a link to ITS OWN
+    // record, with the settings' line under the name (a place's address tells two records on one spot apart).
+    sharedCard(card, spot) {
+      var self = this, title = CONFIG.card.title, shared = CONFIG.card.shared;
+      var head = el('h3', 'map-pins__card-title', spot.pins.length + ' ' + CONFIG.noun.many + ' at this spot');
+      head.setAttribute('data-mp', 'card-title');
+      card.appendChild(head);
+      var list = el('ul', 'map-pins__card-rows');
+      list.setAttribute('data-mp', 'card-rows');
+      var rows = spot.pins.map(function (p) { return p; }).sort(function (a, b) {
+        var byName = words(a.row[title]).localeCompare(words(b.row[title]), undefined, { sensitivity: 'base' });
+        return byName !== 0 ? byName : (a.key < b.key ? -1 : (a.key > b.key ? 1 : 0));
+      });
+      rows.forEach(function (p) {
+        var item = el('li', 'map-pins__card-row');
+        item.setAttribute('data-mp', 'card-row');
+        item.setAttribute('data-key', p.key);
+        var name = words(p.row[title]) || '\u2013';
+        var a = self.linkTo(p.row, name, 'map-pins__card-row-link', 'card-row-link');
+        if (a) item.appendChild(a);
+        else { var plain = el('span', 'map-pins__card-row-name', name); plain.setAttribute('data-mp', 'card-row-name'); item.appendChild(plain); }
+        if (shared) {
+          var line = shared.fields.map(function (f) { return words(p.row[f]); }).filter(Boolean).join(', ');
+          if (line) { var under = el('span', 'map-pins__card-row-line', line); under.setAttribute('data-mp', 'card-row-line'); item.appendChild(under); }
+        }
+        list.appendChild(item);
+      });
+      card.appendChild(list);
+    }
+
+    // A CARD THE MAP'S EDGE WOULD CUT IS BROUGHT INSIDE IT (1.1.0): the card is set above its pin and the map is moved just far
+    // enough. A card that already stands whole is left where the renderer put it, as before.
+    keepCardInView(card, spot, tall) {
+      try {
+        var lib = window[RENDERER.global], m = 8;
+        var g = this.groundEl.getBoundingClientRect(), c = card.getBoundingClientRect();
+        if (c.top >= g.top + m && c.bottom <= g.bottom - m && c.left >= g.left + m && c.right <= g.right - m) return;
+        this._popup.remove();
+        this._popup = new lib.Popup({ anchor: 'bottom', closeButton: false, closeOnClick: false, offset: [0, -tall], maxWidth: '22rem', className: 'map-pins__popup' })
+          .setLngLat([spot.lng, spot.lat]).setDOMContent(card).addTo(this.map);
+        c = card.getBoundingClientRect();
+        var dx = 0, dy = 0;
+        if (c.top < g.top + m) dy = c.top - (g.top + m);
+        else if (c.bottom + tall > g.bottom - m) dy = c.bottom + tall - (g.bottom - m);   // a pin under the edge (opened by the host) comes into view with its card
+        if (c.left < g.left + m) dx = c.left - (g.left + m);
+        else if (c.right > g.right - m) dx = c.right - (g.right - m);
+        if (dx || dy) this.map.panBy([dx, dy], { duration: 0 });
+      } catch (ignored) { /* the card stays where the renderer put it */ }
+    }
+
     // A PIN'S CARD, read only: the head, the facts with their labels, one link, a way to close it. Nothing here can be changed.
+    // The key is a row's: the card opened is its SPOT's -- the row's own card, or the shared card when several rows stand there.
     openCard(key, by) {
       var pin = this.byKey[key];
       if (!pin || !this.map) return this;
+      var spot = pin.spot || { key: pin.key, lat: pin.lat, lng: pin.lng, pins: [pin] };
+      var many = spot.pins.length > 1;
+      if (many) { pin = spot.pins[0]; key = spot.key; }
       this.closeCard();
       var self = this, row = pin.row, lib = window[RENDERER.global];
-      var card = el('div', 'map-pins__card');
+      var card = el('div', 'map-pins__card' + (many ? ' map-pins__card--shared' : ''));
       card.setAttribute('data-mp', 'card');
       card.setAttribute('data-key', key);
+      card.setAttribute('data-mp-rows', String(spot.pins.length));
       var close = el('button', 'map-pins__card-close', '\u00d7');
       close.type = 'button';
       close.setAttribute('data-mp', 'card-close');
       close.setAttribute('aria-label', 'Close');
       close.addEventListener('click', function () { self.closeCard(); });
       card.appendChild(close);
+      if (many) this.sharedCard(card, spot);
+      else {
       var head = el('h3', 'map-pins__card-title', words(row[CONFIG.card.title]) || '\u2013');
       head.setAttribute('data-mp', 'card-title');
       card.appendChild(head);
@@ -802,39 +965,29 @@
         list.appendChild(line);
       });
       card.appendChild(list);
-      var link = CONFIG.card.link;
-      if (link && row[link.key] !== null && row[link.key] !== undefined && row[link.key] !== '') {
-        var id = String(row[link.key]);
-        var route = link.record_route ? link.record_route.replace(/:[^/]+/, encodeURIComponent(id)) : null;
-        var a = el('a', 'map-pins__card-link', link.label);
-        a.setAttribute('data-mp', 'card-link');
-        a.setAttribute('data-id', id);
-        a.href = route ? '#' + route : '#';
-        a.addEventListener('click', function (e) {
-          e.preventDefault();
-          // THE LIST'S ROW CLICK, from a pin: the id rides on the page's navigation event and the shell moves to the record route.
-          self.container.dispatchEvent(new CustomEvent('blueprint:navigate', {
-            detail: { route: route || ('/service_location/' + id), id: id, record_route: link.record_route || null, params: { mode: 'view', record: row } },
-            bubbles: true, composed: true
-          }));
-        });
-        card.appendChild(a);
+      var a = CONFIG.card.link ? this.linkTo(row, CONFIG.card.link.label, 'map-pins__card-link', 'card-link') : null;
+      if (a) card.appendChild(a);
       }
       this.selected = key;
+      this._cardHolds = this.holds(spot);
+      // the pin of a shared spot is the taller one, so its card stands a little further from the point
+      var tall = many ? 50 : 38, side = many ? 19 : 14, mid = many ? 27 : 20;
       try {
         this.map.setFilter(LAYER_ON, ['==', ['get', 'k'], key]);
-        var away = { 'top': [0, 6], 'top-left': [0, 6], 'top-right': [0, 6], 'bottom': [0, -38], 'bottom-left': [0, -38], 'bottom-right': [0, -38], 'left': [14, -20], 'right': [-14, -20] };
+        var away = { 'top': [0, 6], 'top-left': [0, 6], 'top-right': [0, 6], 'bottom': [0, -tall], 'bottom-left': [0, -tall], 'bottom-right': [0, -tall], 'left': [side, -mid], 'right': [-side, -mid] };
         this._popup = new lib.Popup({ closeButton: false, closeOnClick: false, offset: away, maxWidth: '22rem', className: 'map-pins__popup' })
-          .setLngLat([pin.lng, pin.lat]).setDOMContent(card).addTo(this.map);
-      } catch (e) { console.warn(LABEL + ' the card could not be opened: ' + e.message); this.selected = null; return this; }
+          .setLngLat([spot.lng, spot.lat]).setDOMContent(card).addTo(this.map);
+      } catch (e) { console.warn(LABEL + ' the card could not be opened: ' + e.message); this.selected = null; this._cardHolds = ''; return this; }
+      this.keepCardInView(card, spot, tall);
       this.groundEl.setAttribute('data-mp-selected', key);
-      this.container.dispatchEvent(new CustomEvent('map:pin-opened', { detail: { componentId: COMPONENT_ID, key: key, by: by || 'host' }, bubbles: true, composed: true }));
+      this.container.dispatchEvent(new CustomEvent('map:pin-opened', { detail: { componentId: COMPONENT_ID, key: key, rows: spot.pins.length, by: by || 'host' }, bubbles: true, composed: true }));
       return this;
     }
 
     closeCard() {
       if (this._popup) { try { this._popup.remove(); } catch (ignored) { /* gone */ } this._popup = null; }
       this.selected = null;
+      this._cardHolds = '';
       if (this.groundEl) this.groundEl.removeAttribute('data-mp-selected');
       if (this.map) { try { this.map.setFilter(LAYER_ON, ['==', ['get', 'k'], '']); } catch (ignored) { /* the layer is gone */ } }
       return this;
@@ -846,7 +999,10 @@
       this.state = state;
       if (this.groundEl) {
         this.groundEl.setAttribute('data-mp-state', state);
+        // data-mp-pins: the ROWS on the map, the number the line says. data-mp-spots (1.1.0): the pins drawn -- fewer when rows
+        // share a spot, the same when none does.
         this.groundEl.setAttribute('data-mp-pins', String(state === 'ready' ? this.pinned.length : 0));
+        this.groundEl.setAttribute('data-mp-spots', String(state === 'ready' ? this.spots.length : 0));
         this.groundEl.setAttribute('data-mp-unpinned', String(state === 'ready' ? this.unpinned : 0));
         this.groundEl.setAttribute('data-mp-read', String(this.rows.length));
       }
@@ -870,7 +1026,7 @@
 
     getState() {
       return {
-        state: this.state, shown: this.pinned.length, unpinned: this.unpinned, read: this.rows.length,
+        state: this.state, shown: this.pinned.length, spots: this.spots.length, unpinned: this.unpinned, read: this.rows.length,
         term: this.term, conditions: this.conditions.map(function (c) { return Object.assign({}, c); }),
         selected: this.selected, ground: this.ground, mounted: this._mounted
       };

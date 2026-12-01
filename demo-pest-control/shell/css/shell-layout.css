@@ -145,6 +145,10 @@ cds-header-name {
    Under the row, the whole width (the rail is gone). The header is fixed and the row is sticky in
    flow, so the content needs no top margin of its own. */
 .app-content {
+    /* THE WHOLE WIDTH, with a side menu or without (SJ s60 Q17, 2026-12-01): since the sidebar zone made .shell-body a row
+       (s58 leg 6 W2) the content grew only when a sidebar stood, so every page was as wide as what it held. */
+    flex: 1 1 auto;
+    min-width: 0;
     margin-top: 0;
     margin-left: 0;
     padding: 2rem;
