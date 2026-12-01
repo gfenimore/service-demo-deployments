@@ -467,6 +467,25 @@
     document.addEventListener('filter:filter-changed', this._onFilterChanged);
     document.addEventListener('filter:filter-cleared', this._onFilterCleared);
 
+    // ONE TERM IN THE PARTS OF ONE SCREEN (SJ s60 leg 2 THE CUSTOMER MAP, 2026-11-29; his scenario 4: "The map can be searched
+    // by the same search as the account list view"). A list inside a screen says its typed term on the page, as the panel says
+    // its filters, and takes the term another part of the SAME screen was given (a map behind the same selectors) -- so one term
+    // stands in every view of the one answer. The screen is read off the region the shell mounted this list into; a list that
+    // stands in no screen neither says nor takes a term, and is exactly the list it was.
+    this._onTermShared = (e) => {
+      const d = (e && e.detail) || {};
+      if (d.source === this.metadata.component_id || this._offRoute()) return;
+      const scope = this.searchScope();
+      if (!scope || d.scope !== scope) return;
+      const term = typeof d.term === 'string' ? d.term : '';
+      if (term === this.userSearch) return;
+      this.userSearch = term;
+      this.currentPage = 1;
+      if (this.context && this.supabaseClient) this.loadData(true);
+      else this.render();
+    };
+    document.addEventListener('search:term-changed', this._onTermShared);
+
     // Emit ready event
     this.emit('blueprint:ready', {});
     
@@ -487,6 +506,7 @@
     }
     if (this._onFilterChanged) document.removeEventListener('filter:filter-changed', this._onFilterChanged);
     if (this._onFilterCleared) document.removeEventListener('filter:filter-cleared', this._onFilterCleared);
+    if (this._onTermShared) document.removeEventListener('search:term-changed', this._onTermShared);
     
     // Remove all event listeners
     this._boundHandlers.forEach((handler, element) => {
@@ -994,6 +1014,24 @@
     `;
   }
 
+  /**
+   * The screen this list stands in (its component id), read off the region the shell mounted it into; null outside a screen.
+   * Two parts share a typed term only when they stand in the same screen (SJ s60 leg 2).
+   */
+  searchScope() {
+    const region = this.container && this.container.closest ? this.container.closest('[data-zone][data-parent]') : null;
+    return region ? region.getAttribute('data-parent') : null;
+  }
+
+  /** Say the typed term on the page for the other parts of the same screen. Outside a screen nothing is said. */
+  shareTerm() {
+    const scope = this.searchScope();
+    if (!scope) return;
+    document.dispatchEvent(new CustomEvent('search:term-changed', {
+      detail: { term: this.userSearch || '', source: this.metadata.component_id, scope: scope, by: 'typed' }
+    }));
+  }
+
   // 1.2.0 (SJ s58 leg 6 W4; R0.1): THE SWITCH -- off, the list reads the scope the page hands; on, the scope is dropped and the list reads whole
   buildSwitchHTML() {
     const sw = this.config.switch;
@@ -1232,6 +1270,7 @@
         if (this._searchTimer) clearTimeout(this._searchTimer);
         this._searchTimer = setTimeout(() => {
           this.currentPage = 1;
+          this.shareTerm();
           if (this.context && this.supabaseClient) this.loadData(true);
         }, 300);
       });

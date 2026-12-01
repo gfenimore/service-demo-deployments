@@ -5,7 +5,12 @@
         <div class="pattern-mount screen__region screen__region--filters" data-zone="filters" data-parent="a0004000-0000-0000-0000-000000000015" data-region-of="account-screen">
             <!-- the parts placed in region "filters" mount here -->
         </div>
-        <div class="pattern-mount screen__region screen__region--list" data-zone="list" data-parent="a0004000-0000-0000-0000-000000000015" data-region-of="account-screen">
+        <!-- THE CONSTANT SELECTORS over region "list" (screen grammar 43): the labels never change and never carry data. -->
+        <div class="screen__selectors" role="tablist" data-selectors-of="list" data-parent="a0004000-0000-0000-0000-000000000015">
+            <button type="button" class="screen__selector" role="tab" data-selector="account-list-view" aria-selected="false">List</button>
+            <button type="button" class="screen__selector" role="tab" data-selector="account-map-view" aria-selected="false">Map</button>
+        </div>
+        <div class="pattern-mount screen__region screen__region--list" data-zone="list" data-parent="a0004000-0000-0000-0000-000000000015" data-region-of="account-screen" data-one-at-a-time="true">
             <!-- the parts placed in region "list" mount here -->
         </div>
     </div>

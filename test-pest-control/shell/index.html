@@ -44,6 +44,7 @@
     <link rel="stylesheet" href="../account-intake-tearsheet/tearsheet.css">
     <link rel="stylesheet" href="../account-filter-panel/filter-panel.css">
     <link rel="stylesheet" href="../account-list-view/list-view.css">
+    <link rel="stylesheet" href="../account-map-view/map-pins.css">
 </head>
 <body data-app-id="a0004000-0000-0000-0000-000000000001" data-shell-type="carbon-hybrid">
 
@@ -177,6 +178,7 @@
     <script src="../account-intake-tearsheet/tearsheet.js"></script>
     <script src="../account-filter-panel/filter-panel.js"></script>
     <script src="../account-list-view/list-view.js"></script>
+    <script src="../account-map-view/map-pins.js"></script>
 
     <script>
         // THE CLIENT'S NAME (SJ s45, the window before David, 2026-11-16; finding 3). The name a client's staff see is
@@ -463,6 +465,21 @@
     "depth": 1,
     "script": "../account-list-view/list-view.js",
     "css": "../account-list-view/list-view.css",
+    "route": "/accounts"
+  },
+  {
+    "slug": "account-map-view",
+    "name": "Account Map View",
+    "zone": "list",
+    "order": 2,
+    "componentId": "a0004000-0000-0000-0000-000000000093",
+    "blueprintId": "c1000000-0000-0000-0000-000000000001",
+    "patternId": "map-pins-001",
+    "parentComponentId": "a0004000-0000-0000-0000-000000000015",
+    "parentSlug": "view-accounts-screen",
+    "depth": 1,
+    "script": "../account-map-view/map-pins.js",
+    "css": "../account-map-view/map-pins.css",
     "route": "/accounts"
   }
 ];
