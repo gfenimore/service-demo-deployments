@@ -163,6 +163,40 @@
   border-left: 2px dashed var(--bp-ink);
 }
 
+/* ONE FORM PER ACT (1.5.0; SJ s58 leg 6 W4, his finding 1): the acts side by side, each act's fields in one column under its name,
+   its button and its consequence with them; monochrome as the rest of the plain look */
+.blueprint-work_order-gate .blueprint-gate-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.blueprint-work_order-gate .blueprint-gate-act {
+  flex: 1 1 260px;
+  border-top: 1px solid var(--bp-line);
+  padding-top: 8px;
+}
+
+.blueprint-work_order-gate .blueprint-gate-act-head {
+  font-weight: 700;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.blueprint-work_order-gate .blueprint-gate-act .blueprint-gate-input {
+  display: block;
+  margin: 8px 0;
+}
+
+.blueprint-work_order-gate .blueprint-gate-act-press {
+  margin-top: 8px;
+}
+
+.blueprint-work_order-gate .blueprint-gate-verdicts[data-acts]:empty {
+  display: none;
+}
+
 /*
  * The outcome. It lives INSIDE the panel, directly beneath the controls that produce it.
  * RI-202 measured the earlier arrangement at 696-750px above its panel, where a failed
@@ -193,4 +227,202 @@
 
 .blueprint-work_order-gate .blueprint-gate-outcome.is-pending::before {
   content: "\00B7\00a0";
+}
+
+/*
+ * 1.4.0 THE CARBON LOOK (SJ s58 leg 6 W3, 2026-11-07; R6 THE ONE CUE, R10 (iv)-(v)). With `notification` on the row the gate wears
+ * Carbon: the turn line an inline notification in the cue's status (Carbon's own classes and tokens -- the shell loads @carbon/styles),
+ * the did and progress lines uncolored under it, Carbon's buttons (the primary one blue, the others secondary, RE-READ tertiary) and
+ * inputs. The monochrome rules above stay for a gate without it. Scoped to the container's own class so the gate cannot restyle its host.
+ */
+.blueprint-work_order-gate.blueprint-gate--carbon {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  border: 1px solid var(--cds-border-subtle, #e0e0e0);
+  padding: 0 0 1rem;
+  background: var(--cds-layer, #ffffff);
+  color: var(--cds-text-primary, #161616);
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-subject {
+  margin: 0;
+  padding: 0;
+  border-left: none;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-notification {
+  max-width: none;
+  margin: 0;
+}
+
+/* quiet: the Realizer's turn -- low contrast, the mute ink, no color */
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-notification[data-cue="quiet"] {
+  background: var(--cds-layer-accent, #e0e0e0);
+  border-left-color: var(--cds-text-secondary, #525252);
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-notification[data-cue="quiet"] .blueprint-gate-cue-icon {
+  color: var(--cds-text-secondary, #525252);
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-cue-icon {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.875rem 0 0 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-notification[data-cue="information"] .blueprint-gate-cue-icon { color: var(--cds-support-info, #0f62fe); }
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-notification[data-cue="error"] .blueprint-gate-cue-icon { color: var(--cds-support-error, #da1e28); }
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-notification[data-cue="success"] .blueprint-gate-cue-icon { color: var(--cds-support-success, #24a148); }
+
+.blueprint-work_order-gate.blueprint-gate--carbon .cds--inline-notification__subtitle {
+  margin-top: 0.125rem;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-sep {
+  color: var(--cds-text-placeholder, #8d8d8d);
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-did,
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-progress {
+  padding: 0.625rem 1rem 0;
+  font-size: 0.8125rem;
+  color: var(--cds-text-secondary, #525252);
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-did b {
+  color: var(--cds-text-primary, #161616);
+  font-weight: 600;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-input {
+  display: inline-block;
+  vertical-align: bottom;
+  margin: 0.875rem 1rem 0 1rem;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-input label {
+  font-size: 0.75rem;
+  color: var(--cds-text-secondary, #525252);
+  margin-bottom: 0.375rem;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-input input[type="text"],
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-input input[type="date"],
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-input select {
+  width: 13.75rem;
+  height: 2.5rem;
+  border: none;
+  border-bottom: 1px solid var(--cds-border-strong, #8d8d8d);
+  background: var(--cds-field, #f4f4f4);
+  padding: 0 1rem;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-input textarea {
+  width: 20rem;
+  min-height: 2.5rem;
+  border: none;
+  border-bottom: 1px solid var(--cds-border-strong, #8d8d8d);
+  background: var(--cds-field, #f4f4f4);
+  padding: 0.6875rem 1rem;
+  font: inherit;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-verdicts {
+  padding: 0.875rem 1rem 0;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+/* Carbon's buttons: the monochrome rules yield to cds--btn */
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-btn.cds--btn {
+  font: inherit;
+  font-size: 0.875rem;
+  border: 1px solid transparent;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-btn.cds--btn--primary,
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-btn.cds--btn--primary:hover:not(:disabled) {
+  background: var(--cds-button-primary, #0f62fe);
+  color: var(--cds-text-on-color, #ffffff);
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-btn.cds--btn--secondary,
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-btn.cds--btn--secondary:hover:not(:disabled) {
+  background: var(--cds-button-secondary, #393939);
+  color: var(--cds-text-on-color, #ffffff);
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-btn.cds--btn--tertiary,
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-btn.cds--btn--tertiary:hover:not(:disabled) {
+  background: transparent;
+  color: var(--cds-button-tertiary, #0f62fe);
+  border-color: var(--cds-button-tertiary, #0f62fe);
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-consequence,
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-closed,
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-outcome,
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-handoff {
+  margin-left: 1rem;
+  margin-right: 1rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-closed {
+  margin-top: 0.875rem;
+  border-left: 2px dashed var(--cds-border-strong, #8d8d8d);
+  background: var(--cds-layer-accent, #e0e0e0);
+  color: var(--cds-text-secondary, #525252);
+}
+
+/* ONE FORM PER ACT under the Carbon look (1.5.0; W4's finding 1): the acts side by side with Carbon's spacing, each act's fields in one
+   column under its name, its button and its consequence with them */
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 0.875rem 1rem 0;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-act {
+  flex: 1 1 18rem;
+  max-width: 28rem;
+  border-top: 1px solid var(--cds-border-subtle-01, #e0e0e0);
+  padding-top: 0.75rem;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-act-head {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cds-text-primary, #161616);
+  margin-bottom: 0.25rem;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-act .blueprint-gate-input {
+  display: block;
+  margin: 0.75rem 0 0;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-act .blueprint-gate-input textarea,
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-act .blueprint-gate-input input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-act-press {
+  margin-top: 0.875rem;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-act .blueprint-gate-consequence {
+  margin: 0.5rem 0 0;
+}
+
+.blueprint-work_order-gate.blueprint-gate--carbon .blueprint-gate-verdicts[data-acts]:empty {
+  display: none;
 }

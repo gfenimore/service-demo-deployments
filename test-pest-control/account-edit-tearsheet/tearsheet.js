@@ -8,6 +8,14 @@
  * Implements Pattern Interface Contract (JBA-003)
  * - mount(container) / unmount() / onContext(context) / getMetadata()
  *
+ * 3.3.0: THE CHOICES FROM THEIR SOURCE (SJ s60 leg 4, THE PLACE'S AREA; his word 2026-12-02:
+ * "a classic case of adding a field"). A select of the places family may name options_from
+ * {table, value, label?} in place of options. The form reads those rows once, as the
+ * signed-in role and for the form's own client, when it opens; the label is shown and the
+ * VALUE rides the place's row of the payload under the field's own name (the door's
+ * column). A standing value the source does not offer is kept and named, never blanked by
+ * a redraw. A form that declares no such field sends no such key.
+ *
  * 3.2.0: THE ADDRESS SEAM (SJ s52 leg 13; Q18 a RULED ESRI 2026-09-21 on the test of 85
  * real addresses; Q19 a: the key in the page, referrer-restricted; the mockup at his eye
  * 2026-09-22, his calls 3 and 5). Every address rides Esri's suggest as it is typed (free,
@@ -70,7 +78,7 @@
 (function() {
   'use strict';
 
-  var TS = {"schema":"services_template","function":"intake_update_account","mode":"edit","spine":{"steps":[{"key":"account_facts","label":"Account facts","contains":["account","people.roster","triage","term_modes"]},{"key":"place","repeats":true,"contains":["places","people.at_place","items"],"label_from":"location_name"},{"key":"summary","label":"Summary","contains":["account.edit","agreement.terms","people.roster.edit","places.edit","items.edit","create"]}],"version":"3.0.0","terms_placement":"modes_up_front_values_at_summary","rosters_separate":true},"entity":"account","sections":[{"key":"account","title":"The account","fields":[{"field":"account_name","input":"text","label":"Account name","required":true},{"field":"account_type","input":"select","label":"Kind","options":["residential","commercial"],"required":true},{"field":"billing_street_address","input":"text","label":"Billing street","required":true},{"field":"billing_city","input":"text","label":"City","required":true},{"field":"billing_state","input":"text","label":"State","required":true},{"field":"billing_zip_code","input":"text","label":"ZIP","required":true}],"writes":"services_template.account"},{"key":"people","title":"The people","fields":[{"field":"first_name","input":"text","label":"First name"},{"field":"last_name","input":"text","label":"Last name"},{"field":"phone_number","input":"text","label":"Phone"},{"field":"email_address","input":"text","label":"Email"},{"field":"communication_preference","input":"select","label":"Reach","options":["voice","text","email"]},{"field":"is_primary_contact","input":"checkbox","label":"Primary"}],"writes":"services_template.contact"},{"key":"places","title":"The places","fields":[{"field":"location_name","input":"text","label":"Place name"},{"field":"street_address","input":"text","label":"Street"},{"field":"city","input":"text","label":"City"},{"field":"state","input":"text","label":"State"},{"field":"postal_code","input":"text","label":"ZIP"},{"field":"access_information","input":"text","label":"Access information","placeholder":"gate codes, keys, hours..."},{"field":"notes","input":"text","label":"Notes"}],"writes":"services_template.service_location"},{"key":"items","title":"The service items","fields":[{"field":"item_name","input":"text","label":"Item","placeholder":"blank = the whole place"},{"field":"item_type","input":"select","label":"Kind","options":["general pest","rodent control","commercial kitchen","industrial"]}],"writes":"services_template.service_target"},{"key":"agreement","title":"The agreement","fields":[{"field":"description","input":"text","label":"Description"},{"field":"frequency","input":"select","label":"Service cadence","options":["weekly","bi_weekly","monthly","bi_monthly","quarterly","biannual","annual","on_request"]},{"field":"billing_frequency","input":"select","label":"Billed","options":["upfront","monthly","bi_monthly","quarterly","biannual","annual","on_completion"]},{"field":"start_date","input":"date","label":"Start"},{"field":"end_date","input":"date","label":"End (blank unless requested)"},{"field":"price","input":"text","label":"Price for the set (one bill)"}],"writes":"services_template.service_agreement + agreement_item"},{"key":"ties","title":"Site ties","fields":[{"field":"role","input":"select","label":"Role","options":["primary","gatekeeper","billing","technical","owner","tenant"]},{"field":"notes","input":"text","label":"Notes"}],"writes":"services_template.contact_location"}],"personas":{"GENERIC_USER":{"fields":["account_name","billing_street_address","billing_city","billing_state","billing_zip_code","phone","email","status","balance","created_at"],"readonly":["account_name","status","balance"],"filters":null,"actions":["view","search","sort","filter"],"seated":false},"FIELD_TECH":{"fields":["account_name","billing_street_address","billing_city","phone","next_service_date"],"readonly":["account_name","billing_street_address","billing_city","phone","next_service_date"],"filters":{"status":["active"]},"actions":["close_stop","search","view","run_day"],"seated":false},"OPS_MANAGER":{"fields":["account_name","account_type","billing_street_address","billing_city","billing_state","billing_zip_code","status","phone","email","balance","last_service_date","next_service_date","service_frequency"],"readonly":["balance"],"filters":null,"actions":["view","search","sort","filter","edit","create","cancel","defer","place","place_week","sequence","release"],"seated":true},"ADMIN_FULL":{"fields":["account_name","account_type","billing_street_address","billing_city","billing_state","billing_zip_code","status","internal_notes","phone","email","balance","last_service_date","next_service_date","service_frequency","created_at","updated_at"],"readonly":[],"filters":null,"actions":["view","search","sort","filter","edit","delete","export","bulk_actions","create","cancel","defer","place","place_week","sequence","release"],"seated":true},"CUSTOMER_SERVICE":{"fields":["account_name","account_type","status","billing_street_address","billing_city","billing_state","billing_zip_code","internal_notes","created_at","phone","email"],"readonly":["account_name","status","balance","last_service_date","next_service_date"],"filters":{"status":["active"]},"actions":["view","search","sort","filter","edit","log_call","schedule","cancel","defer","place"],"seated":true},"SERVICE_MANAGER":{"fields":["account_name","billing_street_address","billing_city","phone","status","last_service_date","next_service_date","service_frequency"],"readonly":["account_name","status"],"filters":{"status":["active"]},"actions":["view","search","sort","filter","schedule","assign_tech","create","cancel","defer","place","place_week","sequence","release"],"seated":false}}};
+  var TS = {"schema":"services_template","function":"intake_update_account","mode":"edit","spine":{"steps":[{"key":"account_facts","label":"Account facts","contains":["account","people.roster","triage","term_modes"]},{"key":"place","repeats":true,"contains":["places","people.at_place","items"],"label_from":"location_name"},{"key":"summary","label":"Summary","contains":["account.edit","agreement.terms","people.roster.edit","places.edit","items.edit","create"]}],"version":"3.0.0","terms_placement":"modes_up_front_values_at_summary","rosters_separate":true},"entity":"account","sections":[{"key":"account","title":"The account","fields":[{"field":"account_name","input":"text","label":"Account name","required":true},{"field":"account_type","input":"select","label":"Kind","options":["residential","commercial"],"required":true},{"field":"billing_street_address","input":"text","label":"Billing street","required":true},{"field":"billing_city","input":"text","label":"City","required":true},{"field":"billing_state","input":"text","label":"State","required":true},{"field":"billing_zip_code","input":"text","label":"ZIP","required":true}],"writes":"services_template.account"},{"key":"people","title":"The people","fields":[{"field":"first_name","input":"text","label":"First name"},{"field":"last_name","input":"text","label":"Last name"},{"field":"phone_number","input":"text","label":"Phone"},{"field":"email_address","input":"text","label":"Email"},{"field":"communication_preference","input":"select","label":"Reach","options":["voice","text","email"]},{"field":"is_primary_contact","input":"checkbox","label":"Primary"}],"writes":"services_template.contact"},{"key":"places","title":"The places","fields":[{"field":"location_name","input":"text","label":"Place name"},{"field":"street_address","input":"text","label":"Street"},{"field":"city","input":"text","label":"City"},{"field":"state","input":"text","label":"State"},{"field":"postal_code","input":"text","label":"ZIP"},{"field":"geographic_area_id","input":"select","label":"Geographic area","options_from":{"label":"name","table":"geographic_area","value":"geographic_area_id"}},{"field":"access_information","input":"text","label":"Access information","placeholder":"gate codes, keys, hours..."},{"field":"notes","input":"text","label":"Notes"}],"writes":"services_template.service_location"},{"key":"items","title":"The service items","fields":[{"field":"item_name","input":"text","label":"Item","placeholder":"blank = the whole place"},{"field":"item_type","input":"select","label":"Kind","options":["general pest","rodent control","commercial kitchen","industrial"]}],"writes":"services_template.service_target"},{"key":"agreement","title":"The agreement","fields":[{"field":"description","input":"text","label":"Description"},{"field":"frequency","input":"select","label":"Service cadence","options":["weekly","bi_weekly","monthly","bi_monthly","quarterly","biannual","annual","on_request"]},{"field":"billing_frequency","input":"select","label":"Billed","options":["upfront","monthly","bi_monthly","quarterly","biannual","annual","on_completion"]},{"field":"start_date","input":"date","label":"Start"},{"field":"end_date","input":"date","label":"End (blank unless requested)"},{"field":"price","input":"text","label":"Price for the set (one bill)"}],"writes":"services_template.service_agreement + agreement_item"},{"key":"ties","title":"Site ties","fields":[{"field":"role","input":"select","label":"Role","options":["primary","gatekeeper","billing","technical","owner","tenant"]},{"field":"notes","input":"text","label":"Notes"}],"writes":"services_template.contact_location"}],"personas":{"ADMIN_FULL":{"fields":["account_name","account_type","billing_street_address","billing_city","billing_state","billing_zip_code","status","internal_notes","phone","email","balance","last_service_date","next_service_date","service_frequency","created_at","updated_at","geographic_areas"],"readonly":[],"filters":null,"actions":["view","search","sort","filter","edit","delete","export","bulk_actions","create","cancel","defer","place","place_week","sequence","release"],"seated":true},"CUSTOMER_SERVICE":{"fields":["account_name","account_type","status","billing_street_address","billing_city","billing_state","billing_zip_code","internal_notes","created_at","phone","email","geographic_areas"],"readonly":["account_name","status","balance","last_service_date","next_service_date"],"filters":{"status":["active"]},"actions":["view","search","sort","filter","edit","log_call","schedule","cancel","defer","place"],"seated":true},"FIELD_TECH":{"fields":["account_name","billing_street_address","billing_city","phone","next_service_date"],"readonly":["account_name","billing_street_address","billing_city","phone","next_service_date"],"filters":{"status":["active"]},"actions":["close_stop","search","view","run_day"],"seated":false},"GENERIC_USER":{"fields":["account_name","billing_street_address","billing_city","billing_state","billing_zip_code","phone","email","status","balance","created_at","geographic_areas"],"readonly":["account_name","status","balance"],"filters":null,"actions":["view","search","sort","filter"],"seated":false},"OPS_MANAGER":{"fields":["account_name","account_type","billing_street_address","billing_city","billing_state","billing_zip_code","status","phone","email","balance","last_service_date","next_service_date","service_frequency","geographic_areas"],"readonly":["balance"],"filters":null,"actions":["view","search","sort","filter","edit","create","cancel","defer","place","place_week","sequence","release"],"seated":true},"SERVICE_MANAGER":{"fields":["account_name","billing_street_address","billing_city","phone","status","last_service_date","next_service_date","service_frequency","geographic_areas"],"readonly":["account_name","status"],"filters":{"status":["active"]},"actions":["view","search","sort","filter","schedule","assign_tech","create","cancel","defer","place","place_week","sequence","release"],"seated":false}}};
   var SKELETON = "<!-- Account Edit Tearsheet -- THE WALK (tearsheet-001 3.1.0; s42 flow sitting, his stamp F1-F28; s44 the edit mode).\n     Generated; do not edit. The shell mounts into an EMPTY host (the s37 skeleton\n     lesson): this markup is written by tearsheet.js FIRST, then filled. The rail is\n     the walk's map (F12) and wears the door's gaps in place (Q3); no Save Draft (T8). -->\n<div class=\"ts\" data-component-id=\"a0004000-0000-0000-0000-000000000021\" data-blueprint-id=\"c7000000-0000-0000-0000-000000000001\">\n  <header class=\"ts-head\">\n    <h2 class=\"ts-title\" data-ts=\"title\"></h2>\n    <p class=\"ts-sub\" data-ts=\"sub\"></p>\n  </header>\n  <div class=\"ts-banner\" data-ts=\"banner\" hidden></div>\n  <div class=\"ts-body\">\n    <nav class=\"ts-rail\" data-ts=\"rail\" aria-label=\"The walk\"></nav>\n    <div class=\"ts-content\" data-ts=\"content\"></div>\n  </div>\n  <footer class=\"ts-foot\">\n    <span class=\"ts-footnote\" data-ts=\"note\"></span>\n    <button type=\"button\" class=\"ts-btn ts-btn--ghost\" data-ts=\"cancel\">Cancel</button>\n    <button type=\"button\" class=\"ts-btn ts-btn--primary\" data-ts=\"submit\">Create account</button>\n  </footer>\n</div>\n";
   var SPINE = TS.spine;
   var ROSTERS_SEPARATE = SPINE && SPINE.rosters_separate === true;
@@ -78,6 +86,16 @@
   var EDIT = TS.mode === 'edit';   // 3.1.0: the edit act (s44); absent = the create walk
   // 3.2.0: the five that put a place ON THE MAP -- the coordinate with its provenance, written together by the door
   var GEO_KEYS = ['latitude', 'longitude', 'geocode_provider', 'geocode_accuracy', 'geocoded_at'];
+  // 3.3.0: a select may READ its choices from their source (options_from {table, value, label?}). The form asks
+  // as whoever is signed in; the label is shown, the VALUE rides the payload under the field's own name.
+  function isSourced(f) { return f.input === 'select' && !!f.options_from; }
+  function sourcedOf(famKey) {
+    var s = fam(famKey);
+    return s ? s.fields.filter(isSourced) : [];
+  }
+  function choiceKey(f) {
+    return f.options_from.table + '|' + f.options_from.value + '|' + (f.options_from.label || f.options_from.value);
+  }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -356,6 +374,7 @@
           }));
         }
       }
+      await this.loadChoices();     // 3.3.0: the sourced selects' rows, before the redraw below
       this.loadAddressSettings();   // 3.2.0: the search center and country for the address list (never a block)
       if (this.view !== 'front') this.renderAll();
     }
@@ -578,6 +597,39 @@
       streetInput.addEventListener('blur', function () { setTimeout(hide, 150); });
     }
 
+    // 3.3.0: the choices of every sourced select, read once AS THE ROLE. A failed read is never a silent
+    // empty (RI-909): the banner names the field, and the select still draws, holding what it held.
+    async loadChoices() {
+      var self = this, fields = [];
+      this.choices = this.choices || {};
+      TS.sections.forEach(function (s) { (s.fields || []).forEach(function (f) { if (isSourced(f)) fields.push(f); }); });
+      if (!fields.length || !this.client) return;
+      for (var i = 0; i < fields.length; i++) {
+        var f = fields[i], src = f.options_from, key = choiceKey(f);
+        if (this.choices[key]) continue;
+        var lab = src.label || src.value;
+        try {
+          // the CLIENT'S rows only: the same tenant the form saves for (the filter panel's rule, 1.1.0)
+          var tenant = (this.context && this.context.tenant_id) || ((window.AppContext || {}).tenant_id);
+          if (!tenant) throw new Error('the context names no tenant');
+          var r = await this.client.from(src.table)
+            .select(lab === src.value ? src.value : src.value + ',' + lab)
+            .eq('tenant_id', tenant)
+            .order(lab, { ascending: true });
+          if (r.error) throw new Error(r.error.message);
+          this.choices[key] = (r.data || [])
+            .filter(function (row) { return row[src.value] !== null && row[src.value] !== undefined; })
+            .map(function (row) {
+              var shown = row[lab];
+              return { value: String(row[src.value]), label: String(shown === null || shown === undefined ? row[src.value] : shown) };
+            });
+        } catch (e) {
+          var msg = (e && e.message) ? e.message : String(e);
+          self.failNote('the choices for ' + f.label + ' could not be read as your role: ' + msg);
+        }
+      }
+    }
+
     // ---- shared input builders (bound live; typing never re-renders -- F25) ----------
     input(f, obj, opts) {
       opts = opts || {};
@@ -586,9 +638,20 @@
       if (f.input === 'select') {
         inp = document.createElement('select');
         inp.appendChild(el('option', null, ''));
-        (f.options || []).forEach(function (o) {
-          var op = el('option', null, o); op.value = o; inp.appendChild(op);
-        });
+        if (isSourced(f)) {
+          var cur = (obj[f.field] === null || obj[f.field] === undefined) ? '' : String(obj[f.field]);
+          var held = false;
+          ((self.choices || {})[choiceKey(f)] || []).forEach(function (c) {
+            var op = el('option', null, c.label); op.value = c.value; inp.appendChild(op);
+            if (c.value === cur) held = true;
+          });
+          // a standing value the source does not offer stays, named as what it is -- a redraw never blanks it
+          if (cur && !held) { var keep = el('option', null, '(not in the list)'); keep.value = cur; inp.appendChild(keep); }
+        } else {
+          (f.options || []).forEach(function (o) {
+            var op = el('option', null, o); op.value = o; inp.appendChild(op);
+          });
+        }
         inp.value = obj[f.field] || '';
         inp.addEventListener('change', function () { obj[f.field] = inp.value; if (opts.onChange) opts.onChange(); });
       } else if (f.input === 'checkbox') {
@@ -1321,6 +1384,9 @@
           geocode_accuracy: self.onMap(p.vals) ? (p.vals.geocode_accuracy || null) : null,
           geocoded_at: self.onMap(p.vals) ? (p.vals.geocoded_at || null) : null
         };
+        // 3.3.0: a sourced choice of the place rides its row under the field's own name (the door's column);
+        // a form that declares none sends none, and the door leaves that column as it stands
+        sourcedOf('places').forEach(function (f) { row[f.field] = p.vals[f.field] || null; });
         if (EDIT && p.id) row.service_location_id = p.id;   // the row persists; absent = born by the act
         return row;
       });

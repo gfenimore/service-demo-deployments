@@ -23,6 +23,18 @@
  * the outcome in the panel -- except the affirmative path: an inline gate emits its verdict (blueprint:verdict,
  * with the label, the consequence and the next step's title) and does NOT navigate or hand off; the host page
  * re-reads its rows and advances its rail. The gate's own route stays as the deep link, where it behaves as 1.2.0.
+ *
+ * 1.3.0 A CONTROL PER STATE AND THE LIVE SUBJECT LINE (SJ s58 window 3b THE WORK, 2026-10-31 -- the Realizer's tray, whose
+ * six verdicts rendered as one pile when the turn was his, s58 leg 2's named difference (i)): a verdict with `when` {field, has}
+ * renders only while context.state[field] (a comma list or an array of words) contains `has`; a verdict without `when` renders
+ * as before. subject_name.live re-reads the subject's name at EVERY render (the turn line changes while the blueprint stays);
+ * subject_name.bare paints it without the leading "For ".
+ *
+ * 1.4.0 THE TURN LINE AS A NOTIFICATION, THE DID LINE, THE PROGRESS LINE AND RE-READ (SJ s58 leg 6 W3 THE HEADER, THE STRIP, THE
+ * TRAY, 2026-11-07; his rulings R5, R6 THE ONE CUE, H4, R10 (iv)-(v)): with `notification` on the row the live subject line is drawn as
+ * Carbon's inline notification -- icon, title, subtitle -- whose status follows context.state[cue.field] (information . quiet . error .
+ * success); the gate wears Carbon's buttons and inputs and draws no head. `did` paints one line under it from context.state[field];
+ * `progress` the count and the clock (read at render, never ticking -- D2); `reread` a control that emits gate:reread and writes nothing.
  */
 
 (function () {
@@ -35,7 +47,9 @@
   "subjectName": {
     "source": "work_order",
     "key": "work_order_id",
-    "field": "summary"
+    "field": "summary",
+    "live": false,
+    "bare": false
   },
   "schema": "services_template",
   "verdicts": [
@@ -58,6 +72,7 @@
         "p_reason_code": "reason_code",
         "p_initiated_by": "user_id"
       },
+      "when": null,
       "inputs": [
         {
           "field": "reason_code",
@@ -83,11 +98,50 @@
     }
   ],
   "enabledWhen": null,
+  "notification": null,
+  "did": null,
+  "progress": null,
+  "reread": null,
   "outcome": {
     "placement": "in_panel",
     "ariaLive": "polite"
   }
 };
+  var CUES = { information: 'info', quiet: 'info', error: 'error', success: 'success' };
+  var CUE_GLYPH = { information: '▶', quiet: '⏳', error: '✗', success: '✓' };
+  function cueOf(ctx) {
+    var n = GATE.notification;
+    if (!n || !n.cue) return 'information';
+    var st = (ctx && ctx.state) || {};
+    var c = String(st[n.cue.field] == null ? '' : st[n.cue.field]).toLowerCase();
+    return CUES[c] ? c : 'information';
+  }
+  function localClock(iso) {
+    try { var d = new Date(iso); if (isNaN(d.getTime())) return String(iso); return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' }).toLowerCase(); } catch (e) { return String(iso); }
+  }
+  function elapsedWords(ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    if (s < 60) return s + ' s';
+    if (s < 3600) return Math.floor(s / 60) + ' m ' + (s % 60) + ' s';
+    return Math.floor(s / 3600) + ' h ' + Math.floor((s % 3600) / 60) + ' m';
+  }
+  // the subject line as title and subtitle (1.4.0): split at the first `split`; the line's URLs painted as links either way
+  function subjectHTML(name, bare, cue) {
+    if (!GATE.notification) return (bare && name ? '' : 'For ') + linkify(name);
+    var sep = GATE.notification.split || ' -- ';
+    var i = name.indexOf(sep);
+    var title = i >= 0 ? name.slice(0, i) : name;
+    var rest = i >= 0 ? name.slice(i + sep.length) : '';
+    return '<div class="cds--inline-notification cds--inline-notification--low-contrast cds--inline-notification--' + CUES[cue] + ' blueprint-gate-notification" role="status" data-cue="' + cue + '">' +
+      '<div class="cds--inline-notification__details">' +
+        '<span class="cds--inline-notification__icon blueprint-gate-cue-icon" aria-hidden="true">' + CUE_GLYPH[cue] + '</span>' +
+        '<div class="cds--inline-notification__text-wrapper">' +
+          '<div class="cds--inline-notification__title" data-subject-title>' + linkify(title) + '</div>' +
+          (rest ? '<div class="cds--inline-notification__subtitle" data-subject-subtitle>' + linkify(rest).split(sep).join('<span class="blueprint-gate-sep"> · </span>') + '</div>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
 
   /**
    * Outcome notices, at module scope so they survive a host re-render.
@@ -211,16 +265,28 @@
 
     subjectId() { return this._recordId || (this.context && this.context.subject_id) || null; }
 
+    /** 1.3.0: does this verdict render in the current state? No `when` -> always (while the gate is open). */
+    verdictShown(v) {
+      if (!v || !v.when) return true;
+      var st = (this.context && this.context.state) || {};
+      var raw = st[v.when.field];
+      var words = Array.isArray(raw) ? raw.map(String) : String(raw == null ? '' : raw).split(',');
+      for (var i = 0; i < words.length; i++) { if (words[i].trim() === v.when.has) return true; }
+      return false;
+    }
+
     /** The subject's name when it has been read; null until then (the line falls back to the id). */
     subjectName() { var id = this.subjectId(); return (id && NAMES.get(id)) || null; }
 
     /** Read the subject's name once, as the caller, and repaint the one line in place (no re-render: inputs keep their values). */
     async fetchSubjectName() {
       var id = this.subjectId();
-      if (!GATE.subjectName || !id || NAMES.has(id)) return;
+      if (!GATE.subjectName || !id) return;
+      // 1.3.0: a LIVE subject line is re-read at every render; the cache only stops a second read of the same render
+      if (NAMES.has(id) && !(GATE.subjectName.live && NAMES.get(id) !== null)) return;
       var sbCfg = (window.AppContext && window.AppContext.supabase) || {};
       if (!sbCfg.url) return;
-      NAMES.set(id, null);
+      if (!GATE.subjectName.live) NAMES.set(id, null);
       try {
         var headers = { apikey: sbCfg.anonKey || '', Authorization: 'Bearer ' + (sbCfg.anonKey || ''), 'Accept-Profile': GATE.schema || sbCfg.schema || 'public' };
         if (window.ShellAuth) {
@@ -233,8 +299,42 @@
         if (name == null || name === '') { NAMES.delete(id); return; }
         NAMES.set(id, String(name));
         var line = this.container && this.container.querySelector('[data-subject]');
-        if (line && this.subjectId() === id) line.textContent = 'For ' + String(name);
+        if (line && this.subjectId() === id) line.innerHTML = subjectHTML(String(name), !!GATE.subjectName.bare, cueOf(this.context));
       } catch (ignored) { NAMES.delete(id); }
+    }
+
+    /** THE DID LINE and THE PROGRESS LINE (1.4.0): what the host hands in context.state, as HTML; '' when it hands nothing. */
+    didHTML() {
+      if (!GATE.did) return '';
+      var st = (this.context && this.context.state) || {};
+      var text = st[GATE.did.field];
+      if (text == null || String(text).trim() === '') return '';
+      return '<div class="blueprint-gate-did" data-did><b>' + esc(GATE.did.label) + '</b> ' + linkify(String(text)) + '</div>';
+    }
+    progressHTML() {
+      if (!GATE.progress) return '';
+      var st = (this.context && this.context.state) || {};
+      var p = st[GATE.progress.field];
+      if (!p || typeof p !== 'object') return '';
+      var parts = [];
+      if (p.label) parts.push(esc(p.label) + (p.count ? ': ' + esc(p.count) : ''));
+      else if (p.count) parts.push(esc(p.count));
+      if (p.since) {
+        var t = new Date(p.since);
+        if (!isNaN(t.getTime())) parts.push('started ' + esc(localClock(p.since)) + ', ' + esc(elapsedWords(Date.now() - t.getTime())) + ' so far');
+      }
+      if (!parts.length) return '';
+      return '<div class="blueprint-gate-progress" data-progress>' + parts.join('<span class="blueprint-gate-sep"> · </span>') + '</div>';
+    }
+    /** RE-READ (1.4.0): drawn when its `when` holds (or always without one), open or closed. */
+    rereadShown() {
+      if (!GATE.reread) return false;
+      if (!GATE.reread.when) return true;
+      var st = (this.context && this.context.state) || {};
+      var raw = st[GATE.reread.when.field];
+      var words = Array.isArray(raw) ? raw.map(String) : String(raw == null ? '' : raw).split(',');
+      for (var i = 0; i < words.length; i++) { if (words[i].trim() === GATE.reread.when.has) return true; }
+      return false;
     }
 
     // ---- render ---------------------------------------------------------------------
@@ -262,7 +362,11 @@
         return;
       }
 
-      var html =
+      // 1.4.0: under the notification look the gate draws no head and no static subject (the notification is the one line), Carbon's
+      // buttons and inputs; the container says so for the sheet
+      var carbon = !!GATE.notification;
+      this.container.classList.toggle('blueprint-gate--carbon', carbon);
+      var html = carbon ? '' :
         '<div class="blueprint-gate-head">' + esc(GATE.title) +
         '<span class="blueprint-gate-code">' + esc(GATE.code) + '</span></div>';
 
@@ -280,64 +384,107 @@
 
       // the subject named the way its page names it (1.2.0), else the entity word and the id
       var name = this.subjectName();
-      html += '<div class="blueprint-gate-subject" data-subject>For ' +
-              (name ? esc(name) : 'work_order: ' + esc(this.subjectId())) + '</div>';
+      var bare = !!(GATE.subjectName && GATE.subjectName.bare);
+      // a URL in the subject's line is painted as a link (SJ s58 window 3c, his stamp D6 2026-11-01: the real screen's address in
+      // the tray's line opens the screen) -- escaped first, then the address wrapped; the line's words are otherwise untouched.
+      // 1.4.0: with `notification` the line is Carbon's inline notification in the cue's status (subjectHTML)
+      var cue = cueOf(this.context);
+      html += '<div class="blueprint-gate-subject" data-subject data-cue="' + cue + '">' +
+              (name ? subjectHTML(name, bare, cue) : (carbon ? subjectHTML('work_order: ' + esc(this.subjectId()), true, cue) : 'For work_order: ' + esc(this.subjectId()))) + '</div>';
 
-      if (GATE.subject) {
+      if (GATE.subject && !carbon) {
         html += '<div class="blueprint-gate-subject">' + esc(GATE.subject) + '</div>';
       }
+      // THE DID LINE (H4) and THE PROGRESS LINE (R5), under the notification, uncolored
+      html += this.didHTML();
+      html += this.progressHTML();
 
       if (open) {
+        // 1.3.0: the verdicts the STATE offers; the index stays the verdict's place in GATE.verdicts (the click handler reads it)
+        var self0 = this;
+        var shown = GATE.verdicts.map(function (v) { return self0.verdictShown(v); });
+        var shownCount = shown.filter(Boolean).length;
         // Inputs render ABOVE the controls, because a human cannot decide what to record
         // until they have said what they are recording. Each is scoped to its verdict.
-        GATE.verdicts.forEach(function (v, i) {
+        var inputsHTML = function (v, i) {
+          var out = '';
           (v.inputs || []).forEach(function (inp) {
             var id = 'bp-' + GATE.code.replace(/[^A-Za-z0-9]/g, '') + '-' + i + '-' + inp.field;
-            html += '<div class="blueprint-gate-input">' +
-                    '<label for="' + id + '">' + esc(inp.label) +
-                    (inp.required ? ' <span class="blueprint-gate-req" aria-hidden="true">*</span>' +
-                                    '<span class="blueprint-sr">(required)</span>' : '') +
-                    '</label>';
+            out += '<div class="blueprint-gate-input">' +
+                   '<label for="' + id + '">' + esc(inp.label) +
+                   (inp.required ? ' <span class="blueprint-gate-req" aria-hidden="true">*</span>' +
+                                   '<span class="blueprint-sr">(required)</span>' : '') +
+                   '</label>';
+            // 1.4.0: Carbon's input classes under the notification look
+            var cls = carbon ? (inp.type === 'select' ? ' class="cds--select-input"' : inp.type === 'textarea' ? ' class="cds--text-area"' : ' class="cds--text-input"') : '';
             if (inp.type === 'select') {
-              html += '<select id="' + id + '" data-input-for="' + i + '" data-input-field="' +
-                      esc(inp.field) + '"' + (inp.required ? ' required' : '') + '>' +
-                      '<option value="">-- choose --</option>';
+              out += '<select id="' + id + '"' + cls + ' data-input-for="' + i + '" data-input-field="' +
+                     esc(inp.field) + '"' + (inp.required ? ' required' : '') + '>' +
+                     '<option value="">-- choose --</option>';
               (inp.options || []).forEach(function (o) {
-                html += '<option value="' + esc(o) + '">' + esc(o) + '</option>';
+                out += '<option value="' + esc(o) + '">' + esc(o) + '</option>';
               });
-              html += '</select>';
+              out += '</select>';
             } else if (inp.type === 'textarea') {
-              html += '<textarea id="' + id + '" rows="3" data-input-for="' + i + '" data-input-field="' +
-                      esc(inp.field) + '"' + (inp.required ? ' required' : '') + '></textarea>';
+              out += '<textarea id="' + id + '"' + cls + ' rows="3" data-input-for="' + i + '" data-input-field="' +
+                     esc(inp.field) + '"' + (inp.required ? ' required' : '') + '></textarea>';
             } else if (inp.type === 'date') {
               // SJ s51 leg 3a (the defer act): a calendar control; its value is the YYYY-MM-DD string
               // and reaches the door unchanged through the same collect-then-merge below.
-              html += '<input type="date" id="' + id + '" data-input-for="' + i + '" data-input-field="' +
-                      esc(inp.field) + '"' + (inp.required ? ' required' : '') + ' />';
+              out += '<input type="date" id="' + id + '"' + cls + ' data-input-for="' + i + '" data-input-field="' +
+                     esc(inp.field) + '"' + (inp.required ? ' required' : '') + ' />';
             } else {
-              html += '<input type="text" id="' + id + '" data-input-for="' + i + '" data-input-field="' +
-                      esc(inp.field) + '"' + (inp.required ? ' required' : '') + ' />';
+              out += '<input type="text" id="' + id + '"' + cls + ' data-input-for="' + i + '" data-input-field="' +
+                     esc(inp.field) + '"' + (inp.required ? ' required' : '') + ' />';
             }
-            if (inp.help) html += '<div class="blueprint-gate-help">' + esc(inp.help) + '</div>';
-            html += '</div>';
+            if (inp.help) out += '<div class="blueprint-gate-help">' + esc(inp.help) + '</div>';
+            out += '</div>';
           });
-        });
+          return out;
+        };
+        var buttonHTML = function (v, i) {
+          return '<button type="button" class="blueprint-gate-btn' +
+                 (v.tone === 'primary' ? ' is-primary' : '') +
+                 (carbon ? ' cds--btn cds--btn--md ' + (v.tone === 'primary' ? 'cds--btn--primary' : 'cds--btn--secondary') : '') +
+                 '" data-verdict-index="' + i + '">' + esc(v.label) + '</button>';
+        };
+        var consequenceHTML = function (v) {
+          return '<div class="blueprint-gate-consequence"><b>' + esc(v.label) + '</b> &mdash; ' + esc(v.consequence) + '</div>';
+        };
 
-        html += '<div class="blueprint-gate-verdicts">';
-        GATE.verdicts.forEach(function (v, i) {
-          html += '<button type="button" class="blueprint-gate-btn' +
-                  (v.tone === 'primary' ? ' is-primary' : '') +
-                  '" data-verdict-index="' + i + '">' + esc(v.label) + '</button>';
-        });
-        html += '</div>';
-        GATE.verdicts.forEach(function (v) {
-          html += '<div class="blueprint-gate-consequence"><b>' + esc(v.label) + '</b> &mdash; ' +
-                  esc(v.consequence) + '</div>';
-        });
+        if (shownCount > 1) {
+          // 1.5.0 (SJ s58 leg 6 W4, 2026-11-09; his finding 1 at his gate on W3): more than one act on offer -- ONE FORM PER ACT, each
+          // act's inputs under a heading of its label, its button and its consequence inside the same form, the fields in one column; a
+          // person can tell which words belong to which act before they write. RE-READ, when it stands, keeps its own row before them.
+          html += '<div class="blueprint-gate-verdicts" data-acts="' + shownCount + '">';
+          if (this.rereadShown()) html += '<button type="button" class="blueprint-gate-btn blueprint-gate-reread' + (carbon ? ' cds--btn cds--btn--tertiary cds--btn--md' : '') + '" data-reread>' + esc(GATE.reread.label) + '</button>';
+          html += '</div>';
+          html += '<div class="blueprint-gate-acts">';
+          GATE.verdicts.forEach(function (v, i) {
+            if (!shown[i]) return;
+            html += '<div class="blueprint-gate-act" data-act="' + esc(v.code) + '">' +
+                    '<div class="blueprint-gate-act-head">' + esc(v.label) + '</div>' +
+                    inputsHTML(v, i) +
+                    '<div class="blueprint-gate-act-press">' + buttonHTML(v, i) + '</div>' +
+                    consequenceHTML(v) +
+                    '</div>';
+          });
+          html += '</div>';
+        } else {
+          GATE.verdicts.forEach(function (v, i) { if (shown[i]) html += inputsHTML(v, i); });
+          html += '<div class="blueprint-gate-verdicts">';
+          // RE-READ first when it stands (1.4.0): the one act while the work is another's; Carbon's buttons under the notification look
+          if (this.rereadShown()) html += '<button type="button" class="blueprint-gate-btn blueprint-gate-reread' + (carbon ? ' cds--btn cds--btn--tertiary cds--btn--md' : '') + '" data-reread>' + esc(GATE.reread.label) + '</button>';
+          GATE.verdicts.forEach(function (v, i) { if (shown[i]) html += buttonHTML(v, i); });
+          html += '</div>';
+          GATE.verdicts.forEach(function (v, i) { if (shown[i]) html += consequenceHTML(v); });
+        }
       } else {
         html += '<div class="blueprint-gate-closed">' +
                 esc((GATE.enabledWhen && GATE.enabledWhen.closedNote) ||
                     'This gate is not open right now.') + '</div>';
+        // RE-READ stands while the gate is closed too (1.4.0): the Realizer or the repair agent is working, and the page re-reads at his press
+        if (this.rereadShown()) html += '<div class="blueprint-gate-verdicts"><button type="button" class="blueprint-gate-btn blueprint-gate-reread' + (carbon ? ' cds--btn cds--btn--tertiary cds--btn--md' : '') + '" data-reread>' + esc(GATE.reread.label) + '</button></div>';
       }
 
       // The outcome container is emitted whether or not it currently holds a notice:
@@ -357,6 +504,12 @@
           self._boundHandlers.set(btn, handler);
         }
       );
+      // RE-READ (1.4.0): the gate asks, the host reads; nothing is written, nothing is confirmed
+      Array.prototype.forEach.call(this.container.querySelectorAll('[data-reread]'), function (btn) {
+        var handler = function () { self.emit('gate:reread', { gate: GATE.code, subject_id: self.subjectId() }); };
+        btn.addEventListener('click', handler);
+        self._boundHandlers.set(btn, handler);
+      });
 
       this.paintOutcome();
       this.fetchSubjectName();
@@ -414,7 +567,11 @@
         // input can overwrite who acted, on what, or under which verdict. The schema already
         // makes those six field names unwritable in a blueprint; this is the second lock, so
         // the guarantee does not depend on someone never reordering this merge.
-        var merged = Object.assign({}, v.payload || {}, collected, {
+        // THE HOST'S PAYLOAD FOR ONE VERDICT (SJ s58 window 3c, 2026-11-01): context.state.payload[<verdict code>] rides between the
+        // row's static payload and the person's inputs -- the Realizer's host hands the grid's verdicts to RECORD_VERDICTS this way;
+        // the identity fields still land last, so no host payload can say who acted, on what, or under which verdict
+        var hostPayload = (this.context && this.context.state && this.context.state.payload && this.context.state.payload[v.code]) || {};
+        var merged = Object.assign({}, v.payload || {}, hostPayload, collected, {
           subject_id: this.subjectId(),
           verdict: v.code,
           gate_code: GATE.code,
@@ -516,6 +673,14 @@
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  // a URL inside a line becomes a link (SJ s58 window 3c, D6): the whole line is escaped first, then each http(s) address is wrapped;
+  // the address opens in its own tab (the real screen beside the Realizer's page), and nothing else in the line changes
+  function linkify(s) {
+    return esc(s).replace(/(https?:\/\/[^\s<>"']+)/g, function (u) {
+      var trail = ''; var m = u.match(/[.,;:)]+$/); if (m) { trail = m[0]; u = u.slice(0, -trail.length); }
+      return '<a class="blueprint-gate-link" href="' + u + '" target="_blank" rel="noopener">' + u + '</a>' + trail;
     });
   }
 
